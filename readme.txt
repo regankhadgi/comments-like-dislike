@@ -3,19 +3,17 @@ Contributors: Happy Coders
 Donate link: http://wphappycoders.com/
 Tags: comments like dislike, comments, comments like, comments dislike, comment, like dislike, like, dislike
 Requires at least: 3.8
-Tested up to: 4.6
-Stable tag: 1.0.0
+Tested up to: 4.7
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 Like Dislike for WordPress Comments
 
 == Description ==
-
-If you want to increase the interaction with the WordPress Comments by enabling Likes and Dislikes , then <strong>Comments Like Dislike</strong> is the right one !
-
 <strong>Comments Like Dislike</strong> is the <strong>Free</strong> WordPress Plugin to enable Like and Dislike Icons for default WordPress Comments. Choose Thumbs Up or Thumbs Down, Smiley or Frown, Right or Wrong icons or your own custom like dislike icons, choice is yours.
 
+<strong>Comments Like Dislike</strong> increases the interaction with the WordPress native comments by enabling likes and dislikes buttons along with the count.
 
 = See full features list below: =
 * Status
@@ -53,10 +51,17 @@ If you want to increase the interaction with the WordPress Comments by enabling 
 
 
 == Frequently Asked Questions ==
+= What does this plugin do ? = 
+This plugin provides the ability to add the like and dislike buttons for WordPress native comments.
 
-= I have enabled the plugin but like and dislike icons are not being displayed . =
-
+= I have enabled the plugin but like and dislike icons are not being displayed. What may be the reason ? =
 Our plugin uses comment_text filter to append like and dislike icons . So if your active theme's comments template doesn't use comment_text filter to display comments text then our plugin won't be able to display like and dislike icons.
+
+= Is there any hooks available to extend the plugin ? = 
+Our plugin does contains many actions and filters which are described inside the Help Section
+
+
+
 
 == Screenshots ==
 
@@ -69,6 +74,11 @@ Our plugin uses comment_text filter to append like and dislike icons . So if you
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.0.1 = 
+* Fixed small bug regarding the count color implementation
+* Compatibility check for WordPress 4.7
+* Added review link in the About Us section
+
 = 1.0.0 =
 * Initial plugin commit to wordpress.org repository
 

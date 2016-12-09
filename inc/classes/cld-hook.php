@@ -54,7 +54,7 @@ if ( !class_exists( 'CLD_Comments_Hooks' ) ) {
 				echo 'a.cld-like-dislike-trigger {color: ' . esc_attr( $cld_settings['design_settings']['icon_color'] ) . ';}';
 			}
 			if ( $cld_settings['design_settings']['count_color'] != '' ) {
-				echo 'span.cld-count-wrap {color: ' . esc_attr( $cld_settings['design_settings']['icon_color'] ) . ';}';
+				echo 'span.cld-count-wrap {color: ' . esc_attr( $cld_settings['design_settings']['count_color'] ) . ';}';
 			}
 			echo "</style>";
 		}

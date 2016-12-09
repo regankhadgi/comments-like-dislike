@@ -1,8 +1,8 @@
 <div class="cld-settings-section" data-settings-ref="about" style="display:none;">
 	<h3><?php _e( 'Who we are ?', CLD_TD ); ?></h3>
 	<p><?php _e( 'We are WP Happy Coders {:)} ,bunch of <strong>WordPress Developers</strong> with enthusiasm towards <strong>WordPress</strong> trying to spread happiness through WordPress by developing some Handy Wordpress Plugins.', CLD_TD ); ?></p>
-	<p><?php _e( 'If you really liked our plugin then please give us a rating. That\'s the only way to keep us motivated to make the plugin even better.', CLD_TD ); ?></p>
-	<h3><?php _e( 'Like us on facebook', CLD_TD ); ?></h3>
+	<p><?php _e( 'If you really liked our plugin then please give us a rating from <a href="https://wordpress.org/support/plugin/comments-like-dislike/reviews/#form" target="_blank">here</a>. That\'s the only way to keep us motivated to make the plugin even better.', CLD_TD ); ?></p>
+	<h3><?php _e( 'Like us on facebook for latest updates', CLD_TD ); ?></h3>
 	<div id="fb-root"></div>
 	<script>(function (d, s, id) {
             var js, fjs = d.getElementsByTagName(s)[0];
