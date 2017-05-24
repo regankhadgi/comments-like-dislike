@@ -18,9 +18,9 @@ if ( !class_exists( 'CLD_Library' ) ) {
 
 		/**
 		 * Returns default settings array
-		 * 
+		 *
 		 * @return array
-		 * 
+		 *
 		 * @since 1.0.0
 		 */
 		function get_default_settings() {
@@ -30,16 +30,18 @@ if ( !class_exists( 'CLD_Library' ) ) {
 			$default_settings['basic_settings']['like_dislike_display'] = 'both';
 			$default_settings['basic_settings']['like_dislike_resistriction'] = 'cookie';
 			$default_settings['basic_settings']['display_order'] = 'like-dislike';
+			$default_settings['basic_settings']['like_hover_text'] = '';
+			$default_settings['basic_settings']['dislike_hover_text'] = '';
 			$default_settings['design_settings']['template'] = 'template-1';
 			$default_settings['design_settings']['like_icon'] = '';
 			$default_settings['design_settings']['dislike_icon'] = '';
 			$default_settings['design_settings']['icon_color'] = '';
 			$default_settings['design_settings']['count_color'] = '';
 			/**
-			 * Filters deault settings 
-			 * 
+			 * Filters deault settings
+			 *
 			 * @param type array $default_settings
-			 * 
+			 *
 			 * @since 1.0.0
 			 */
 			return apply_filters( 'cld_default_settings', $default_settings );
@@ -47,9 +49,9 @@ if ( !class_exists( 'CLD_Library' ) ) {
 
 		/**
 		 * Returns visitors IP address
-		 * 
+		 *
 		 * @return string $ip
-		 * 
+		 *
 		 * @since 1.0.0
 		 */
 		function get_user_IP() {
