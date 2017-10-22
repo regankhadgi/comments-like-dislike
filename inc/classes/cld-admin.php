@@ -12,7 +12,7 @@ if ( !class_exists( 'CLD_Admin' ) ) {
 
 			/**
 			 * Plugin Settings link in plugins screen
-			 * 
+			 *
 			 */
 			add_filter( 'plugin_action_links_' . CLD_BASENAME, array( $this, 'add_setting_link' ) );
 
@@ -27,6 +27,20 @@ if ( !class_exists( 'CLD_Admin' ) ) {
 			 */
 			add_action( 'wp_ajax_cld_settings_restore_action', array( $this, 'restore_settings' ) );
 			add_action( 'wp_ajax_nopriv_cld_settings_restore_action', array( $this, 'no_permission' ) );
+
+			/**
+			 * Add like dislike columns in comments section
+			 *
+			 * @since 1.0.5
+			 */
+			add_filter( 'manage_edit-comments_columns', array( $this, 'add_like_dislike_column' ) );
+
+			/**
+			 * Display Like Dislike count in each column
+			 *
+			 * @since 1.0.5
+			 */
+			add_filter( 'manage_comments_custom_column', array( $this, 'display_like_dislike_values' ), 10, 2 );
 		}
 
 		function cld_admin_menu() {
@@ -46,19 +60,19 @@ if ( !class_exists( 'CLD_Admin' ) ) {
 				}
 				/**
 				 * Fires before storing the settings array into database
-				 * 
+				 *
 				 * @param type array $settings_data - before sanitization
 				 * @param type array $cld_settings - after sanitization
-				 * 
+				 *
 				 * @since 1.0.0
 				 */
 				do_action( 'cld_before_save_settings', $settings_data, $cld_settings );
 
 				/**
 				 * Filters the settings stored in the database
-				 * 
+				 *
 				 * @param type array $cld_settings
-				 * 
+				 *
 				 * @since 1.0.0
 				 */
 				update_option( 'cld_settings', apply_filters( 'cld_settings', $cld_settings ) );
@@ -80,7 +94,7 @@ if ( !class_exists( 'CLD_Admin' ) ) {
 
 		/**
 		 * Adds settings link
-		 * 
+		 *
 		 * @since 1.0.0
 		 */
 		function add_setting_link( $links ) {
@@ -88,6 +102,29 @@ if ( !class_exists( 'CLD_Admin' ) ) {
 				'<a href="' . admin_url( 'edit-comments.php?page=comments-like-dislike' ) . '">' . __( 'Settings', CLD_TD ) . '</a>',
 			);
 			return array_merge( $links, $settings_link );
+		}
+
+		function add_like_dislike_column( $columns ) {
+			$columns['cld_like_column'] = __( 'Likes', 'comments-like-dislike' );
+			$columns['cld_dislike_column'] = __( 'Dislikes', 'comments-like-dislike' );
+			return $columns;
+		}
+
+		function display_like_dislike_values( $column, $comment_id ) {
+			if ( 'cld_like_column' == $column ) {
+				$like_count = get_comment_meta( $comment_id, 'cld_like_count', true );
+				if ( empty( $like_count ) ) {
+					$like_count = 0;
+				}
+				echo $like_count;
+			}
+			if ( 'cld_dislike_column' == $column ) {
+				$dislike_count = get_comment_meta( $comment_id, 'cld_dislike_count', true );
+				if ( empty( $dislike_count ) ) {
+					$dislike_count = 0;
+				}
+				echo $dislike_count;
+			}
 		}
 
 	}

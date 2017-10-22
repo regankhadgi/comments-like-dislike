@@ -30,9 +30,9 @@
 		<label><?php _e( 'Like Dislike Restriction', CLD_TD ); ?></label>
 		<div class="cld-field">
 			<select name="cld_settings[basic_settings][like_dislike_resistriction]" class="cld-form-field">
-				<option value="cookie" <?php selected( $cld_settings['basic_settings']['like_dislike_resistriction'], 'cookie' ); ?>><?php _e( 'Cookie Resitriction', CLD_TD ); ?></option>
+				<option value="cookie" <?php selected( $cld_settings['basic_settings']['like_dislike_resistriction'], 'cookie' ); ?>><?php _e( 'Cookie Restriction', CLD_TD ); ?></option>
 				<option value="ip" <?php selected( $cld_settings['basic_settings']['like_dislike_resistriction'], 'ip' ); ?>><?php _e( 'IP Restriction', CLD_TD ); ?></option>
-				<option value="no" <?php selected( $cld_settings['basic_settings']['like_dislike_resistriction'], 'no' ); ?>><?php _e( 'No Resitriction', CLD_TD ); ?></option>
+				<option value="no" <?php selected( $cld_settings['basic_settings']['like_dislike_resistriction'], 'no' ); ?>><?php _e( 'No Restriction', CLD_TD ); ?></option>
 			</select>
 			<p class="description"><?php _e( 'Please choose the restriction you want to assign to likers and dislikers', CLD_TD ); ?></p>
 		</div>

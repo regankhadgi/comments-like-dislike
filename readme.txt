@@ -3,8 +3,8 @@ Contributors: Happy Coders
 Donate link: http://wphappycoders.com/
 Tags: comments like dislike, comments, comments like, comments dislike, comment, like dislike, like, dislike
 Requires at least: 3.8
-Tested up to: 4.8
-Stable tag: 1.0.4
+Tested up to: 4.9
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,10 @@ Our plugin does contains many actions and filters which are described inside the
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.0.5 = 
+* Fixed a typo in settings
+* Added likes and dislike columns in admin comments listing page
+
 = 1.0.4 = 
 * WordPress 4.8 Compatibility Adjustments
 
