@@ -8,7 +8,7 @@
 //	$this->print_array($liked_ips);
 	$user_ip_check = (in_array( $user_ip, $liked_ips )) ? 1 : 0;
 	?>
-	<a href="javascript:void(0);" class="cld-dislike-trigger cld-like-dislike-trigger" title="<?php _e( 'Dislike', 'comments-like-dislike' ); ?>" data-comment-id="<?php echo $comment_id; ?>" data-trigger-type="dislike" data-user-ip="<?php echo $user_ip; ?>" data-ip-check="<?php echo $user_ip_check; ?>" data-restriction="<?php echo esc_attr($cld_settings['basic_settings']['like_dislike_resistriction']);?>">
+	<a href="javascript:void(0);" class="cld-dislike-trigger cld-like-dislike-trigger <?php echo ($user_ip_check == 1 || isset( $_COOKIE['cld_' . $comment_id] )) ? 'cld-prevent' : ''; ?>" title="<?php _e( 'Dislike', 'comments-like-dislike' ); ?>" data-comment-id="<?php echo $comment_id; ?>" data-trigger-type="dislike" data-user-ip="<?php echo $user_ip; ?>" data-ip-check="<?php echo $user_ip_check; ?>" data-restriction="<?php echo esc_attr( $cld_settings['basic_settings']['like_dislike_resistriction'] ); ?>">
 		<?php
 		$template = esc_attr( $cld_settings['design_settings']['template'] );
 		switch ( $template ) {
@@ -42,13 +42,13 @@
 		}
 		/**
 		 * Fires when template is being loaded
-		 * 
+		 *
 		 * @param array $cld_settings
-		 * 
+		 *
 		 * @since 1.0.0
 		 */
 		do_action( 'cld_dislike_template', $cld_settings );
 		?>
 	</a>
-	<span class="cld-dislike-count-wrap cld-count-wrap"><?php echo (empty( $dislike_count )) ? 0 : number_format($dislike_count); ?></span>
+	<span class="cld-dislike-count-wrap cld-count-wrap"><?php echo (empty( $dislike_count )) ? 0 : number_format( $dislike_count ); ?></span>
 </div>

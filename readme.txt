@@ -4,7 +4,7 @@ Donate link: http://wphappycoders.com/
 Tags: comments like dislike, comments, comments like, comments dislike, comment, like dislike, like, dislike
 Requires at least: 3.8
 Tested up to: 4.7
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,10 @@ Our plugin does contains many actions and filters which are described inside the
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.0.2 = 
+* Fixed bug for comments like dislike implementation in backend comments section
+* Added separate class for already liked or disliked comments
+
 = 1.0.1 = 
 * Fixed small bug regarding the count color implementation
 * Compatibility check for WordPress 4.7

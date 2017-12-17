@@ -12,14 +12,22 @@ if ( !class_exists( 'CLD_Comments_Hooks' ) ) {
 		}
 
 		function comments_like_dislike( $comment_text, $comment = null ) {
+			/**
+			 * Don't implement on admin section
+			 *
+			 * @since 1.0.2
+			 */
+			if ( is_admin() ) {
+				return $comment_text;
+			}
 			ob_start();
 
 			/**
 			 * Fires while generating the like dislike html
-			 * 
+			 *
 			 * @param type string $comment_text
 			 * @param type array $comment
-			 * 
+			 *
 			 * @since 1.0.0
 			 */
 			do_action( 'cld_like_dislike_output', $comment_text, $comment );
@@ -30,10 +38,10 @@ if ( !class_exists( 'CLD_Comments_Hooks' ) ) {
 			if ( $cld_settings['basic_settings']['like_dislike_position'] == 'after' ) {
 				/**
 				 * Filters Like Dislike HTML
-				 * 
+				 *
 				 * @param string $like_dislike_html
 				 * @param array $cld_settings
-				 * 
+				 *
 				 * @since 1.0.0
 				 */
 				$comment_text .= apply_filters( 'cld_like_dislike_html', $like_dislike_html, $cld_settings );
