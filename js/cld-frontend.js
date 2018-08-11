@@ -22,7 +22,7 @@ function cld_getCookie(cname) {
 
 jQuery(document).ready(function ($) {
     var ajax_flag = 0;
-    $('.cld-like-dislike-trigger').click(function () {
+    $('body').on('click', '.cld-like-dislike-trigger', function () {
         if (ajax_flag == 0) {
             var restriction = $(this).data('restriction');
             var comment_id = $(this).data('comment-id');
@@ -36,11 +36,11 @@ jQuery(document).ready(function ($) {
             var like_dislike_flag = 1;
             if (restriction == 'cookie' && cld_cookie != '') {
                 like_dislike_flag = 0;
-                
+
             }
             if (restriction == 'ip' && ip_check == '1') {
                 like_dislike_flag = 0;
-                
+
             }
             if (like_dislike_flag == 1) {
                 $.ajax({
@@ -61,8 +61,8 @@ jQuery(document).ready(function ($) {
                         ajax_flag = 0;
                         res = $.parseJSON(res);
                         if (res.success) {
-                            if(restriction == 'ip'){
-                                selector.data('ip-check',1);
+                            if (restriction == 'ip') {
+                                selector.data('ip-check', 1);
                             }
                             var cookie_name = 'cld_' + comment_id;
                             cld_setCookie(cookie_name, 1, 365);
