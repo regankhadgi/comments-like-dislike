@@ -31,8 +31,8 @@ jQuery(document).ready(function ($) {
             var cld_cookie = cld_getCookie('cld_' + comment_id);
             var current_count = selector.closest('.cld-common-wrap').find('.cld-count-wrap').html();
             var new_count = parseInt(current_count) + 1;
-            var user_ip = $(this).data('user-ip');
             var ip_check = $(this).data('ip-check');
+            var user_check = $(this).data('user-check');
             var like_dislike_flag = 1;
             if (restriction == 'cookie' && cld_cookie != '') {
                 like_dislike_flag = 0;
@@ -42,6 +42,9 @@ jQuery(document).ready(function ($) {
                 like_dislike_flag = 0;
 
             }
+            if(restriction == 'user' && user_check == '1'){
+                like_dislike_flag = 0;
+            }
             if (like_dislike_flag == 1) {
                 $.ajax({
                     type: 'post',
@@ -50,8 +53,7 @@ jQuery(document).ready(function ($) {
                         comment_id: comment_id,
                         action: 'cld_comment_ajax_action',
                         type: trigger_type,
-                        _wpnonce: cld_js_object.admin_ajax_nonce,
-                        user_ip: user_ip
+                        _wpnonce: cld_js_object.admin_ajax_nonce
                     },
                     beforeSend: function (xhr) {
                         ajax_flag = 1;
@@ -62,7 +64,10 @@ jQuery(document).ready(function ($) {
                         res = $.parseJSON(res);
                         if (res.success) {
                             if (restriction == 'ip') {
-                                selector.data('ip-check', 1);
+                                selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').data('ip-check', 1);
+                            }
+                            if (restriction == 'user') {
+                                selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').data('user-check', 1);
                             }
                             var cookie_name = 'cld_' + comment_id;
                             cld_setCookie(cookie_name, 1, 365);

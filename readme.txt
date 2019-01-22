@@ -3,8 +3,8 @@ Contributors: Happy Coders
 Donate link: http://wphappycoders.com/
 Tags: comments like dislike, comments, comments like, comments dislike, comment, like dislike, like, dislike
 Requires at least: 4.5
-Tested up to: 5.0
-Stable tag: 1.0.6
+Tested up to: 5.2
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,12 @@ Our plugin does contains many actions and filters which are described inside the
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.0.7 = 
+* Stripped quotes from the settings
+* Added user logged in restriction 
+* Added cld_before_ajax_process action
+* Added cld_after_ajax_process action
+
 = 1.0.6 = 
 * Removed 0 for 0 likes and dislikes
 * Replace click with on for ajax comments
