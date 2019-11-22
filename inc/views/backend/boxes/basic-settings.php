@@ -66,4 +66,11 @@
             <input type="text" name="cld_settings[basic_settings][dislike_hover_text]" class="cld-form-field" value="<?php echo isset( $cld_settings['basic_settings']['dislike_hover_text'] ) ? esc_attr( $cld_settings['basic_settings']['dislike_hover_text'] ) : ''; ?>" placeholder="<?php _e( 'Dislike', CLD_TD ); ?>"/>
         </div>
     </div>
+    <div class="cld-field-wrap">
+        <label><?php _e( 'Hide Like Dislike Column in Admin', CLD_TD ); ?></label>
+        <div class="cld-field">
+            <input type="checkbox" name="cld_settings[basic_settings][hide_like_dislike_admin]" class="cld-form-field" value="1" <?php echo (!empty( $cld_settings['basic_settings']['hide_like_dislike_admin'] )) ? 'checked="checked"' : ''; ?>/>
+            <p class="description"><?php _e( 'Please check if you want to hide  the like dislike column from comments list table in admin screen.', CLD_TD ); ?></p>
+        </div>
+    </div>
 </div>

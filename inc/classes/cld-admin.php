@@ -105,8 +105,11 @@ if ( !class_exists( 'CLD_Admin' ) ) {
         }
 
         function add_like_dislike_column( $columns ) {
-            $columns['cld_like_column'] = __( 'Likes', 'comments-like-dislike' );
-            $columns['cld_dislike_column'] = __( 'Dislikes', 'comments-like-dislike' );
+            $cld_settings = $this->cld_settings;
+            if ( empty( $cld_settings['basic_settings']['hide_like_dislike_admin'] ) ) {
+                $columns['cld_like_column'] = __( 'Likes', 'comments-like-dislike' );
+                $columns['cld_dislike_column'] = __( 'Dislikes', 'comments-like-dislike' );
+            }
             return $columns;
         }
 

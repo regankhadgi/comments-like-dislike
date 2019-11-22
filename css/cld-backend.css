@@ -82,3 +82,9 @@ span.cld-preview-holder img {
     height: 300px;
     overflow-y: scroll;
 }
+th#cld_like_column {
+    width: 50px;
+}
+th#cld_dislike_column {
+    width: 50px;
+}
