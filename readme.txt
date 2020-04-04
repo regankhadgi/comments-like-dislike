@@ -3,8 +3,8 @@ Contributors: Happy Coders
 Donate link: http://wphappycoders.com/
 Tags: comments like dislike, comments, comments like, comments dislike, comment, like dislike, like, dislike
 Requires at least: 4.5
-Tested up to: 5.3
-Stable tag: 1.0.9
+Tested up to: 5.4
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,9 @@ Our plugin does contains many actions and filters which are described inside the
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.1.0 = 
+* WP 5.4 compatibility check
+
 = 1.0.9 = 
 * Added option to hide like dislike column from backend
 * Reduced the width of the backend like dislike column in comments list table
