@@ -1,11 +1,11 @@
 <?php
 
-defined( 'ABSPATH' ) or die( 'No script kiddies please' );
+defined('ABSPATH') or die('No script kiddies please');
 
 /*
   Plugin Name: Comments Like Dislike
   Description: A simple plugin to add like dislike for your comments
-  Version:     1.1.0
+  Version:     1.1.1
   Author:      WP Happy Coders
   Author URI:  http://wphappycoders.com
   License:     GPL2
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please' );
  */
 
 
-if ( !class_exists( 'CLD_Comments_like_dislike' ) ) {
+if (!class_exists('CLD_Comments_like_dislike')) {
 
     class CLD_Comments_like_dislike {
 
@@ -30,6 +30,7 @@ if ( !class_exists( 'CLD_Comments_like_dislike' ) ) {
          * @since 1.0.0
          */
         function includes() {
+            require_once CLD_PATH . '/inc/cores/cld-functions.php';
             require_once CLD_PATH . '/inc/classes/cld-library.php';
             require_once CLD_PATH . '/inc/classes/cld-activation.php';
             require_once CLD_PATH . 'inc/classes/cld-init.php';
@@ -45,13 +46,13 @@ if ( !class_exists( 'CLD_Comments_like_dislike' ) ) {
          * @since 1.0.0
          */
         function define_constants() {
-            defined( 'CLD_PATH' ) or define( 'CLD_PATH', plugin_dir_path( __FILE__ ) );
-            defined( 'CLD_IMG_DIR' ) or define( 'CLD_IMG_DIR', plugin_dir_url( __FILE__ ) . 'images' );
-            defined( 'CLD_CSS_DIR' ) or define( 'CLD_CSS_DIR', plugin_dir_url( __FILE__ ) . 'css' );
-            defined( 'CLD_JS_DIR' ) or define( 'CLD_JS_DIR', plugin_dir_url( __FILE__ ) . 'js' );
-            defined( 'CLD_VERSION' ) or define( 'CLD_VERSION', '1.1.0' );
-            defined( 'CLD_TD' ) or define( 'CLD_TD', 'comments-like-dislike' );
-            defined( 'CLD_BASENAME' ) or define( 'CLD_BASENAME', plugin_basename( __FILE__ ) );
+            defined('CLD_PATH') or define('CLD_PATH', plugin_dir_path(__FILE__));
+            defined('CLD_IMG_DIR') or define('CLD_IMG_DIR', plugin_dir_url(__FILE__) . 'images');
+            defined('CLD_CSS_DIR') or define('CLD_CSS_DIR', plugin_dir_url(__FILE__) . 'css');
+            defined('CLD_JS_DIR') or define('CLD_JS_DIR', plugin_dir_url(__FILE__) . 'js');
+            defined('CLD_VERSION') or define('CLD_VERSION', '1.1.1');
+            defined('CLD_TD') or define('CLD_TD', 'comments-like-dislike');
+            defined('CLD_BASENAME') or define('CLD_BASENAME', plugin_basename(__FILE__));
         }
 
     }

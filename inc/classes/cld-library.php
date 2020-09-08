@@ -1,18 +1,18 @@
 <?php
 
-if ( !class_exists( 'CLD_Library' ) ) {
+if (!class_exists('CLD_Library')) {
 
     class CLD_Library {
 
         var $cld_settings;
 
         function __construct() {
-            $this->cld_settings = get_option( 'cld_settings' );
+            $this->cld_settings = get_option('cld_settings');
         }
 
-        function print_array( $array ) {
+        function print_array($array) {
             echo "<pre>";
-            print_r( $array );
+            print_r($array);
             echo "</pre>";
         }
 
@@ -44,7 +44,7 @@ if ( !class_exists( 'CLD_Library' ) ) {
              *
              * @since 1.0.0
              */
-            return apply_filters( 'cld_default_settings', $default_settings );
+            return apply_filters('cld_default_settings', $default_settings);
         }
 
         /**
@@ -59,9 +59,9 @@ if ( !class_exists( 'CLD_Library' ) ) {
             $forward = @$_SERVER['HTTP_X_FORWARDED_FOR'];
             $remote = $_SERVER['REMOTE_ADDR'];
 
-            if ( filter_var( $client, FILTER_VALIDATE_IP ) ) {
+            if (filter_var($client, FILTER_VALIDATE_IP)) {
                 $ip = $client;
-            } elseif ( filter_var( $forward, FILTER_VALIDATE_IP ) ) {
+            } elseif (filter_var($forward, FILTER_VALIDATE_IP)) {
                 $ip = $forward;
             } else {
                 $ip = $remote;
@@ -78,12 +78,13 @@ if ( !class_exists( 'CLD_Library' ) ) {
          *
          * @since 1.0.8
          */
-        function display_none( $param1, $param2 ) {
-            if ( $param1 != $param2 ) {
+        function display_none($param1, $param2) {
+            if ($param1 != $param2) {
                 echo 'style="display:none"';
             }
         }
 
     }
 
+    $GLOBALS['cld_library'] = new CLD_Library();
 }

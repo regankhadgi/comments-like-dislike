@@ -88,3 +88,6 @@ th#cld_like_column {
 th#cld_dislike_column {
     width: 50px;
 }
+.inside .cld-field input[type="text"] {
+    max-width: 100%;
+}

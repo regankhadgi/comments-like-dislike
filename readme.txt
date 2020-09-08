@@ -1,10 +1,10 @@
 === Comments Like Dislike ===
 Contributors: Happy Coders
 Donate link: http://wphappycoders.com/
-Tags: comments like dislike, comments, comments like, comments dislike, comment, like dislike, like, dislike
+Tags: comments, comment, rating, like, dislike
 Requires at least: 4.5
-Tested up to: 5.4
-Stable tag: 1.1.0
+Tested up to: 5.7
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,12 @@ Like Dislike for WordPress Comments
 * Custom Like Dislike Icon Upload feature
 * Icon Color Configuration
 * Count Color Configuration
+* Custom function to display like dislike icons
+* Comment Like Dislike edit from comment edit section
+
+= Custom Function = 
+`<?php comments_like_dislike($comment_id);?>`
+$comment_id is the ID of the comment for which you want to display the like dislike button.
     
 
 == Installation ==
@@ -47,7 +53,6 @@ Like Dislike for WordPress Comments
 1. Upload the plugin files to the `/wp-content/plugins/comments-like-dislike` directory, or install the plugin through the WordPress plugins screen directly.
 1. Activate the plugin through the 'Plugins' screen in WordPress
 1. Use the Comments Like Dislike settings page inside the Comments Menu to configure the plugin
-
 
 
 == Frequently Asked Questions ==
@@ -61,8 +66,6 @@ Our plugin uses comment_text filter to append like and dislike icons . So if you
 Our plugin does contains many actions and filters which are described inside the Help Section
 
 
-
-
 == Screenshots ==
 
 1. Like Dislike Icon Template 1
@@ -74,6 +77,13 @@ Our plugin does contains many actions and filters which are described inside the
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.1.1 = 
+* Added a custom function to display like dislike buttons
+* Added an option to display 0 by default
+* Added alt tags for custom image icons
+* Added comment like dislike count edit in comment edit section
+* Few minor bug fixes
+
 = 1.1.0 = 
 * WP 5.4 compatibility check
 
