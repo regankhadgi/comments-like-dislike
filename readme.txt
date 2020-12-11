@@ -4,7 +4,7 @@ Donate link: http://wphappycoders.com/
 Tags: comments, comment, rating, like, dislike
 Requires at least: 4.5
 Tested up to: 5.7
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,9 @@ Our plugin does contains many actions and filters which are described inside the
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.1.2 = 
+* WP 5.6 compatibility check
+
 = 1.1.1 = 
 * Added a custom function to display like dislike buttons
 * Added an option to display 0 by default
