@@ -43,12 +43,10 @@ jQuery(document).ready(function ($) {
                     },
                     beforeSend: function (xhr) {
                         ajax_flag = 1;
-
                     },
                     success: function (res) {
                         ajax_flag = 0;
                         res = $.parseJSON(res);
-
                         if (res.success) {
                             var latest_count = res.latest_count;
                             selector.closest('.cld-common-wrap').find('.cld-count-wrap').html(latest_count);
@@ -62,9 +60,5 @@ jQuery(document).ready(function ($) {
             }
         }
     });
-
-
     $('.cld-like-dislike-wrap br,.cld-like-dislike-wrap p').remove();
-
-
 });

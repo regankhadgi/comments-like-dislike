@@ -11,7 +11,6 @@ if (!class_exists('CLD_Ajax')) {
 
         function like_dislike_action() {
             if (isset($_POST['_wpnonce']) && wp_verify_nonce($_POST['_wpnonce'], 'cld-ajax-nonce')) {
-
                 $comment_id = sanitize_text_field($_POST['comment_id']);
                 /**
                  * Action cld_before_ajax_process
@@ -40,7 +39,9 @@ if (!class_exists('CLD_Ajax')) {
                  */
                 if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'ip') {
                     $user_ip = $this->get_user_IP();
+
                     $liked_ips = get_comment_meta($comment_id, 'cld_ips', true);
+
                     if (empty($liked_ips)) {
                         $liked_ips = array();
                     }
@@ -99,7 +100,7 @@ if (!class_exists('CLD_Ajax')) {
 
                 if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'cookie') {
                     $cookie_name = 'cld_' . $comment_id;
-                    setcookie($cookie_name, 1, strtotime('+365 days'), '/');
+                    setcookie($cookie_name, 1, time() + 3600 * 24 * 365, '/');
                 }
                 /**
                  * Check the liked ips and insert the user ips for future checking
@@ -111,6 +112,7 @@ if (!class_exists('CLD_Ajax')) {
                     if (!in_array($user_ip, $liked_ips)) {
                         $liked_ips[] = $user_ip;
                     }
+                    update_comment_meta($comment_id, 'cld_ips', $liked_ips);
                 }
                 /**
                  * Check if user is logged in to check user login for like dislike action
@@ -126,8 +128,6 @@ if (!class_exists('CLD_Ajax')) {
                         }
                         update_comment_meta($comment_id, 'cld_users', $liked_users);
                     }
-
-                    update_comment_meta($comment_id, 'cld_ips', $liked_ips);
                 }
                 /**
                  * Action cld_after_ajax_process
