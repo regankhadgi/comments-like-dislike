@@ -3,8 +3,8 @@ Contributors: Happy Coders
 Donate link: http://wphappycoders.com/
 Tags: comments, comment, rating, like, dislike
 Requires at least: 4.5
-Tested up to: 5.7
-Stable tag: 1.1.4
+Tested up to: 5.8
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,10 @@ Our plugin does contains many actions and filters which are described inside the
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.1.5 = 
+* WP 5.8 Compatibility check
+* Fixed some backend layout issues
+    
 = 1.1.4 = 
 * Fixed some security issues
 * Fixed for ajax loading comments
