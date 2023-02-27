@@ -7,7 +7,9 @@ if ($cld_settings['basic_settings']['status'] != 1) {
 if (isset($comment)) {
     $comment_id = $comment->comment_ID;
 }
-
+if (empty($comment_id)) {
+    return;
+}
 
 
 $already_liked = 0;

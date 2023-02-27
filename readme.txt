@@ -1,10 +1,10 @@
 === Comments Like Dislike ===
-Contributors: happy-coders, regankhadgi
+Contributors: Happy Coders, Regan Khadgi
 Donate link: http://wphappycoders.com/
 Tags: comments, comment, rating, like, dislike
 Requires at least: 5.5
-Tested up to: 6.0
-Stable tag: 1.1.7
+Tested up to: 6.1
+Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,10 @@ Our plugin does contains many actions and filters which are described inside the
 7. Like Dislike Design Settings
 
 == Changelog ==
+= 1.1.8 = 
+* Fixed few undefined index issues
+* Added fontawesome disable option in the design settings
+
 = 1.1.7 = 
 * WP 6.0 Compatiblity check
 
