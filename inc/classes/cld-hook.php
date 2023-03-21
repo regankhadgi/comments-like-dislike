@@ -68,15 +68,17 @@ if (!class_exists('CLD_Comments_Hooks')) {
         function custom_styles() {
             $cld_settings = $this->cld_settings;
             echo "<style>";
-            if ($cld_settings['design_settings']['icon_color'] != '') {
-                echo 'a.cld-like-dislike-trigger {color: ' . esc_attr($cld_settings['design_settings']['icon_color']) . ';}';
+            if (!empty($cld_settings['design_settings']['icon_color'])) {
+                echo 'a.cld-like-dislike-trigger {color: ' . esc_html($cld_settings['design_settings']['icon_color']) . ';}';
             }
-            if ($cld_settings['design_settings']['count_color'] != '') {
-                echo 'span.cld-count-wrap {color: ' . esc_attr($cld_settings['design_settings']['count_color']) . ';}';
+            if (!empty($cld_settings['design_settings']['count_color'])) {
+                echo 'span.cld-count-wrap {color: ' . esc_html($cld_settings['design_settings']['count_color']) . ';}';
+            }
+            if (!empty($cld_settings['design_settings']['already_liked_color'])) {
+                echo 'a.cld-prevent.cld-undo-trigger  {color: ' . esc_html($cld_settings['design_settings']['already_liked_color']) . ';}';
             }
             echo "</style>";
         }
-
     }
 
     new CLD_Comments_Hooks();

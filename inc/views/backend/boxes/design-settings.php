@@ -78,6 +78,12 @@
 		</div>
 	</div>
 	<div class="cld-field-wrap">
+		<label><?php _e('Already Liked Color', CLD_TD); ?></label>
+		<div class="cld-field">
+			<input type="text" name="cld_settings[design_settings][already_liked_color]" class="cld-form-field cld-colorpicker" value="<?php echo (!empty($cld_settings['design_settings']['already_liked_color'])) ? esc_attr($cld_settings['design_settings']['already_liked_color']) : ''; ?>" />
+		</div>
+	</div>
+	<div class="cld-field-wrap">
 		<label><?php _e('Disable Fontawesome', CLD_TD); ?></label>
 		<div class="cld-field">
 			<input type="checkbox" name="cld_settings[design_settings][disable_fontawesome]" class="cld-form-field" value="1" <?php echo (!empty($cld_settings['design_settings']['disable_fontawesome'])) ? 'checked="checked"' : ''; ?> />

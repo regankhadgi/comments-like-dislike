@@ -52,6 +52,8 @@ jQuery(document).ready(function ($) {
                             selector.closest('.cld-common-wrap').find('.cld-count-wrap').html(latest_count);
                             if (restriction_type != 'no') {
                                 selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').data('already-liked', 1);
+                                selector.addClass('cld-undo-trigger');
+                                selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').addClass('cld-prevent');
                             }
                         }
                     }
@@ -61,4 +63,45 @@ jQuery(document).ready(function ($) {
         }
     });
     $('.cld-like-dislike-wrap br,.cld-like-dislike-wrap p').remove();
+
+    $('body').on('click', '.cld-undo-trigger', function () {
+        if (ajax_flag == 0) {
+            var selector = $(this);
+            var comment_id = $(this).data('comment-id');
+            var trigger_type = $(this).data('trigger-type');
+            var current_count = selector.closest('.cld-common-wrap').find('.cld-count-wrap').html();
+            var like_dislike_flag = 1;
+            var already_liked = $(this).data('already-liked');
+            var restriction_type = $(this).data('restriction');
+            if (already_liked == 1) {
+                $.ajax({
+                    type: 'post',
+                    url: cld_js_object.admin_ajax_url,
+                    data: {
+                        comment_id: comment_id,
+                        action: 'cld_comment_undo_ajax_action',
+                        type: trigger_type,
+                        _wpnonce: cld_js_object.admin_ajax_nonce
+                    },
+                    beforeSend: function (xhr) {
+                        ajax_flag = 1;
+                    },
+                    success: function (res) {
+                        ajax_flag = 0;
+                        res = $.parseJSON(res);
+                        if (res.success) {
+                            var latest_count = res.latest_count;
+                            selector.closest('.cld-common-wrap').find('.cld-count-wrap').html(latest_count);
+                            if (restriction_type != 'no') {
+                                selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').data('already-liked', 0);
+                                selector.removeClass('cld-undo-trigger');
+                                selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').removeClass('cld-prevent');
+                            }
+                        }
+                    }
+
+                });
+            }
+        }
+    });
 });

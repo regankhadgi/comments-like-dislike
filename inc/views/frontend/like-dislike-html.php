@@ -13,6 +13,7 @@ if (empty($comment_id)) {
 
 
 $already_liked = 0;
+$already_liked_type = 'na';
 $href = 'javascript:void(0)';
 
 /**
@@ -20,6 +21,7 @@ $href = 'javascript:void(0)';
  */
 if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'cookie' && isset($_COOKIE['cld_' . $comment_id])) {
     $already_liked = 1;
+    $already_liked_type = ($_COOKIE['cld_' . $comment_id] != 1) ? $_COOKIE['cld_' . $comment_id] : 'na';
 }
 /**
  * IP Validation
@@ -27,11 +29,20 @@ if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'cookie' &&
 if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'ip') {
     $user_ip = $this->get_user_IP();
     $liked_ips = get_comment_meta($comment_id, 'cld_ips', true);
+    $liked_ips_info = get_comment_meta($comment_id, 'cld_ips_info', true);
     if (empty($liked_ips)) {
         $liked_ips = array();
     }
+    if (empty($liked_ips_info)) {
+        $liked_ips_info = array();
+    }
     if ((in_array($user_ip, $liked_ips))) {
         $already_liked = 1;
+        if (isset($liked_ips_info[md5($user_ip)])) {
+            $already_liked_type = $liked_ips_info[md5($user_ip)];
+        } else {
+            $already_liked_type = 'na';
+        }
     }
 }
 
@@ -42,9 +53,18 @@ if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'user') {
     if (is_user_logged_in()) {
         $liked_users = get_comment_meta($comment_id, 'cld_users', true);
         $liked_users = (empty($liked_users)) ? array() : $liked_users;
+
+        $liked_users_info = get_comment_meta($comment_id, 'cld_users_info', true);
+        $liked_users_info = (empty($liked_users_info)) ? array() : $liked_users_info;
+
         $current_user_id = get_current_user_id();
         if (in_array($current_user_id, $liked_users)) {
             $already_liked = 1;
+            if (isset($liked_users_info[$current_user_id])) {
+                $already_liked_type = $liked_users_info[$current_user_id];
+            } else {
+                $already_liked_type = 'na';
+            }
         }
         $href = 'javascript:void(0)';
     } else {
