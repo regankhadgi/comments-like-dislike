@@ -10,7 +10,7 @@ if (!class_exists('CLD_Enqueue')) {
          * @since 1.0.0
          */
         function __construct() {
-            add_action('wp_enqueue_scripts', array($this, 'register_frontend_assets'));
+            add_action('comment_form', array($this, 'register_frontend_assets'));
             add_action('admin_enqueue_scripts', array($this, 'register_backend_assets'));
         }
 

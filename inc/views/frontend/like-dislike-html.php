@@ -1,5 +1,8 @@
 <?php
 $cld_settings = get_option('cld_settings');
+if (!empty($custom_function)) {
+    $cld_settings['basic_settings']['status'] = 1;
+}
 if ($cld_settings['basic_settings']['status'] != 1) {
     // if comments like dislike is disabled from backend
     return;
