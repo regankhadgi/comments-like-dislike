@@ -1,0 +1,7 @@
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.agents export-ignore
+/.wordpress-org export-ignore
+/AGENTS.md export-ignore
+/tests export-ignore
