@@ -3,8 +3,8 @@ Contributors: Happy Coders, regankhadgi
 Donate link: http://wphappycoders.com/
 Tags: comments, comment, rating, like, dislike
 Requires at least: 5.5
-Tested up to: 6.2
-Stable tag: 1.1.9
+Tested up to: 7.1
+Stable tag: 1.2.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Like Dislike for WordPress Comments
 
 <strong>Comments Like Dislike</strong> increases the interaction with the WordPress native comments by enabling likes and dislikes buttons along with the count.
 
-= See full features list below: =
+= Comments Like Dislike features =
 * Status
     - Enable or Disable Comments Like Dislike for comments
 * Like Dislike Position
@@ -43,7 +43,7 @@ Like Dislike for WordPress Comments
 * Custom function to display like dislike icons
 * Comment Like Dislike edit from comment edit section
 
-= Custom Function = 
+= Comments Like Dislike Custom Function = 
 `<?php comments_like_dislike($comment_id);?>`
 $comment_id is the ID of the comment for which you want to display the like dislike button.
     
@@ -72,17 +72,38 @@ Yes you can disable the fontawesome from loading as well enabling "Disable Font 
 Yes you can undo like or dislike by simply clicking again the same icon. You can also choose a color for already liked or disliked icon
 
 
+
 == Screenshots ==
 
-1. Like Dislike Icon Template 1
-2. Like Dislike Icon Template 2
-3. Like Dislike Icon Template 3
-4. Like Dislike Icon Template 4
-5. Like Dislike Icon Custom Template
-6. Like Dislike Basic Settings
-7. Like Dislike Design Settings
+1. Comments Like Dislike Icon Template 1
+2. Comments Like Dislike Icon Template 2
+3. Comments Like Dislike Icon Template 3
+4. Comments Like Dislike Icon Template 4
+5. Comments Like Dislike Icon Custom Template
+6. Comments Like Dislike Basic Settings
+7. Comments Like Dislike Design Settings
 
 == Changelog ==
+= 1.2.5 =
+* Fixed PHP warnings/notices when saved plugin settings are missing or incomplete.
+* Added safer fallback handling for frontend rendering, admin settings, asset enqueueing, and AJAX vote actions.
+* Improved request value handling in settings save, comment vote actions, and comment count metabox save.
+
+= 1.2.4 = 
+* Status enable for custom function by default
+
+= 1.2.3 = 
+* Fixed User IP security issue
+
+= 1.2.2 = 
+* Fixed a security issue
+
+= 1.2.1 = 
+* Fixed security issue 
+
+= 1.2.0 = 
+* Fixed security issue
+
 = 1.1.9 = 
 * Added Like Dislike Undo feature
 * Added already liked font color option
