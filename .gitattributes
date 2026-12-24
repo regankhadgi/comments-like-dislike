@@ -5,3 +5,5 @@
 /.wordpress-org export-ignore
 /AGENTS.md export-ignore
 /tests export-ignore
+/fonts export-ignore
+/README.md export-ignore

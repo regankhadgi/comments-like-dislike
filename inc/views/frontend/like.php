@@ -1,5 +1,15 @@
+<?php defined('ABSPATH') or exit; ?>
 <div class="cld-like-wrap  cld-common-wrap">
-    <a href="<?php echo esc_attr($href); ?>" class="cld-like-trigger cld-like-dislike-trigger <?php echo ($already_liked == 1) ? 'cld-prevent' : ''; ?> <?php echo ($already_liked_type == 'like') ? 'cld-undo-like-trigger cld-undo-trigger' : ''; ?>" title="<?php echo esc_attr($like_title); ?>" data-comment-id="<?php echo intval($comment_id); ?>" data-trigger-type="like" data-restriction="<?php echo esc_attr($cld_settings['basic_settings']['like_dislike_resistriction']); ?>" data-already-liked="<?php echo esc_attr($already_liked) ?>">
+    <a href="<?php echo esc_url($href); ?>"
+        aria-label="<?php echo $like_title !== '' ? esc_attr($like_title) : esc_attr__('Like', 'comments-like-dislike'); ?>"
+        <?php if ($href === '#') { ?>
+            role="button"
+            <?php if ($is_toggle) { ?>
+                aria-pressed="<?php echo $already_liked_type === 'like' ? 'true' : 'false'; ?>"
+                aria-disabled="<?php echo $already_liked && $already_liked_type !== 'like' ? 'true' : 'false'; ?>"
+            <?php } ?>
+        <?php } ?>
+        class="cld-like-trigger cld-like-dislike-trigger <?php echo ($already_liked == 1) ? 'cld-prevent' : ''; ?> <?php echo ($already_liked_type == 'like') ? 'cld-undo-like-trigger cld-undo-trigger' : ''; ?>" title="<?php echo esc_attr($like_title); ?>" data-comment-id="<?php echo intval($comment_id); ?>" data-trigger-type="like" data-restriction="<?php echo esc_attr($cld_settings['basic_settings']['like_dislike_resistriction']); ?>" data-already-liked="<?php echo esc_attr($already_liked) ?>">
         <?php
         $template = esc_attr($cld_settings['design_settings']['template']);
         switch ($template) {
@@ -41,6 +51,6 @@
         do_action('cld_like_template', $cld_settings);
         ?>
     </a>
-    <span class="cld-like-count-wrap cld-count-wrap"><?php echo $like_count; ?>
+    <span class="cld-like-count-wrap cld-count-wrap" aria-live="polite"><?php echo is_scalar($like_count) ? esc_html($like_count) : ''; ?>
     </span>
 </div>

@@ -1,48 +1,49 @@
+<?php defined('ABSPATH') or exit; ?>
 <div class="cld-settings-section" data-settings-ref="help" style="display:none">
-        <h3><?php _e('Status', CLD_TD); ?></h3>
-        <p><?php _e('This can be used to enable or disable like dislike in the frontend comments.', CLD_TD); ?></p>
+        <h3><?php esc_html_e('Status', 'comments-like-dislike'); ?></h3>
+        <p><?php esc_html_e('This can be used to enable or disable like dislike in the frontend comments.', 'comments-like-dislike'); ?></p>
 
         <div class="cld-separator"></div>
 
-        <h3><?php _e('Like Dislike Position', CLD_TD); ?></h3>
-        <p><?php _e('This can be used to control whether like dislike should be shown before.', CLD_TD); ?></p>
+        <h3><?php esc_html_e('Like Dislike Position', 'comments-like-dislike'); ?></h3>
+        <p><?php esc_html_e('This can be used to control whether like dislike should be shown before.', 'comments-like-dislike'); ?></p>
 
         <div class="cld-separator"></div>
 
-        <h3><?php _e('Like Dislike Display', CLD_TD); ?></h3>
-        <p><?php _e('This can be used to control whether like or dislike or both should be shown.', CLD_TD); ?></p>
+        <h3><?php esc_html_e('Like Dislike Display', 'comments-like-dislike'); ?></h3>
+        <p><?php esc_html_e('This can be used to control whether like or dislike or both should be shown.', 'comments-like-dislike'); ?></p>
 
         <div class="cld-separator"></div>
 
-        <h3><?php _e('Like Dislike Restriction', CLD_TD); ?></h3>
-        <p><?php _e('This can be used to prevent liking or disliking same comments from same liker or disliker through Cookie or IP.', CLD_TD); ?></p>
+        <h3><?php esc_html_e('Like Dislike Restriction', 'comments-like-dislike'); ?></h3>
+        <p><?php esc_html_e('This can be used to prevent liking or disliking same comments from same liker or disliker through Cookie or IP.', 'comments-like-dislike'); ?></p>
 
         <div class="cld-separator"></div>
 
-        <h3><?php _e('Like Dislike Display Order', CLD_TD); ?></h3>
-        <p><?php _e('This can be used control the display order of like and dislike.', CLD_TD); ?></p>
+        <h3><?php esc_html_e('Like Dislike Display Order', 'comments-like-dislike'); ?></h3>
+        <p><?php esc_html_e('This can be used control the display order of like and dislike.', 'comments-like-dislike'); ?></p>
 
         <div class="cld-separator"></div>
 
-        <h3><?php _e('Like Dislike Templates', CLD_TD); ?></h3>
-        <p><?php _e('There are altogether 5 templates including a custom template. Custom templates can be used to customize the like and dislike display by uploading your own icons.', CLD_TD); ?></p>
+        <h3><?php esc_html_e('Like Dislike Templates', 'comments-like-dislike'); ?></h3>
+        <p><?php esc_html_e('There are altogether 5 templates including a custom template. Custom templates can be used to customize the like and dislike display by uploading your own icons.', 'comments-like-dislike'); ?></p>
 
         <div class="cld-separator"></div>
 
-        <h3><?php _e('Icon Color', CLD_TD); ?></h3>
-        <p><?php _e('This can be used to override the color of icon provided by your active theme.', CLD_TD); ?></p>
+        <h3><?php esc_html_e('Icon Color', 'comments-like-dislike'); ?></h3>
+        <p><?php esc_html_e('This can be used to override the color of icon provided by your active theme.', 'comments-like-dislike'); ?></p>
 
         <div class="cld-separator"></div>
 
-        <h3><?php _e('Count Color', CLD_TD); ?></h3>
-        <p><?php _e('This can be used to override the color of count provided by your active theme.', CLD_TD); ?></p>
+        <h3><?php esc_html_e('Count Color', 'comments-like-dislike'); ?></h3>
+        <p><?php esc_html_e('This can be used to override the color of count provided by your active theme.', 'comments-like-dislike'); ?></p>
 
         <div class="cld-separator"></div>
-        <h3><?php _e('Custom Function', CLD_TD); ?></h3>
+        <h3><?php esc_html_e('Custom Function', 'comments-like-dislike'); ?></h3>
         <pre>&lt;?php comments_like_dislike($comment_id);?&gt;</pre>
         <p class="description">$comment_id is the ID of the comment for which you want to display like dislike buttons.</p>
         <div class="cld-separator"></div>
-        <h3><?php _e('Available Filters', CLD_TD); ?></h3>
+        <h3><?php esc_html_e('Available Filters', 'comments-like-dislike'); ?></h3>
         <div class="cld-fixed-height">
 
                 <pre>
@@ -131,7 +132,7 @@ $fontawesome_url = apply_filters( 'cld_fontawesome_url', $fontawesome_url );
         </div>
         <div class="cld-separator"></div>
 
-        <h3><?php _e('Available Actions', CLD_TD); ?></h3>
+        <h3><?php esc_html_e('Available Actions', 'comments-like-dislike'); ?></h3>
         <div class="cld-fixed-height">
                 <pre>
 /**

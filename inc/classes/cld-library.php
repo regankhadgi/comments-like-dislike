@@ -1,4 +1,5 @@
 <?php
+defined('ABSPATH') or exit;
 
 if (!class_exists('CLD_Library')) {
 
@@ -12,7 +13,7 @@ if (!class_exists('CLD_Library')) {
 
         function print_array($array) {
             echo "<pre>";
-            print_r($array);
+            echo esc_html(wp_json_encode($array, JSON_PRETTY_PRINT));
             echo "</pre>";
         }
 
@@ -84,17 +85,142 @@ if (!class_exists('CLD_Library')) {
          *
          * @since 1.0.0
          */
-        function get_user_IP() {
+        function get_user_IP($fallback = '127.0.0.1') {
 
             $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
 
             // If the IP is in an unexpected format, fallback to a default
             if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
-                $ip = '127.0.0.1';
+                $ip = $fallback;
             }
 
 
             return $ip;
+        }
+
+        protected function is_vote_type($type) {
+            return in_array($type, array('like', 'dislike'), true);
+        }
+
+        protected function parse_vote_count($value) {
+            if ($value === '') {
+                return 0;
+            }
+            if ((!is_int($value) && !is_string($value)) || !preg_match('/\A[0-9]+\z/', (string) $value)) {
+                return false;
+            }
+
+            $digits = ltrim((string) $value, '0');
+            $count = (int) $digits;
+            return $digits === '' || (string) $count === $digits ? $count : false;
+        }
+
+        protected function with_vote_lock($comment_id, $operation, $timeout = 3) {
+            global $wpdb;
+
+            // Scope the lock to one site's comment on a shared database server.
+            $lock_name = 'cld_vote_' . md5(DB_NAME . ':' . $wpdb->commentmeta . ':' . $comment_id);
+            $locked = $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, %d)', $lock_name, $timeout));
+            if ((string) $locked !== '1') {
+                return false;
+            }
+
+            try {
+                wp_cache_delete($comment_id, 'comment_meta');
+                return $operation();
+            } finally {
+                wp_cache_delete($comment_id, 'comment_meta');
+                $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock_name));
+            }
+        }
+
+        protected function write_vote_metadata($comment_id, $updates) {
+            global $wpdb;
+
+            if (count($updates) === 1) {
+                return false !== update_comment_meta($comment_id, key($updates), current($updates));
+            }
+
+            // WordPress may have been installed with a nontransactional commentmeta table.
+            $engine = $wpdb->get_var($wpdb->prepare(
+                'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s',
+                $wpdb->commentmeta
+            ));
+            if (strtolower((string) $engine) !== 'innodb' || false === $wpdb->query('START TRANSACTION')) {
+                return false;
+            }
+
+            $committed = false;
+            try {
+                foreach ($updates as $key => $value) {
+                    $written = $value === null
+                        ? delete_comment_meta($comment_id, $key)
+                        : update_comment_meta($comment_id, $key, $value);
+                    if ($written === false) {
+                        return false;
+                    }
+                }
+                $committed = false !== $wpdb->query('COMMIT');
+                return $committed;
+            } finally {
+                if (!$committed) {
+                    $wpdb->query('ROLLBACK');
+                }
+            }
+        }
+
+        protected function guest_voter_cookie_name() {
+            return 'cld_voter_' . COOKIEHASH . '_' . get_current_blog_id();
+        }
+
+        protected function is_guest_voter_token($token) {
+            return is_string($token) && 1 === preg_match('/\A[A-Za-z0-9]{32}\z/', $token);
+        }
+
+        function get_guest_voter_token() {
+            $name = $this->guest_voter_cookie_name();
+            $token = isset($_COOKIE[$name]) && is_string($_COOKIE[$name]) ? wp_unslash($_COOKIE[$name]) : '';
+            return $this->is_guest_voter_token($token) ? $token : '';
+        }
+
+        protected function guest_vote_meta_key($comment_id, $token, $ip) {
+            // The key cannot be used to recover the browser token or link votes across comments.
+            return 'cld_guest_vote_' . hash('sha256', $comment_id . ':' . $token . ':' . $ip);
+        }
+
+        protected function get_active_guest_vote($comment_id, $token, $ip = '') {
+            if (!$this->is_guest_voter_token($token)) {
+                return null;
+            }
+
+            $receipt = get_comment_meta($comment_id, $this->guest_vote_meta_key($comment_id, $token, $ip), true);
+            if (!is_array($receipt) || !isset($receipt['type'], $receipt['expires']) || !is_int($receipt['expires'])) {
+                return null;
+            }
+            if ($receipt['type'] !== 'legacy' && !$this->is_vote_type($receipt['type'])) {
+                return null;
+            }
+            if ($receipt['expires'] && $receipt['expires'] <= time()) {
+                return null;
+            }
+            return $receipt;
+        }
+
+        function get_guest_vote_type($comment_id, $token, $ip = '') {
+            $receipt = $this->get_active_guest_vote($comment_id, $token, $ip);
+            return $receipt && $this->is_vote_type($receipt['type']) ? $receipt['type'] : '';
+        }
+
+        protected function is_legacy_vote_cookie($name) {
+            return isset($_COOKIE[$name]) && in_array($_COOKIE[$name], array('1', 'like', 'dislike'), true);
+        }
+
+        function has_legacy_guest_vote($comment_id, $token) {
+            if ($this->is_legacy_vote_cookie('cld_' . $comment_id)) {
+                return true;
+            }
+            $receipt = $this->get_active_guest_vote($comment_id, $token);
+            return $receipt && $receipt['type'] === 'legacy';
         }
 
         /**

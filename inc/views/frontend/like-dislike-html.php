@@ -1,4 +1,5 @@
 <?php
+defined('ABSPATH') or exit;
 $cld_library = (isset($this) && $this instanceof CLD_Library) ? $this : $GLOBALS['cld_library'];
 $cld_settings = $cld_library->get_settings();
 if (!empty($custom_function)) {
@@ -15,37 +16,36 @@ if (empty($comment_id)) {
     return;
 }
 
+// Both automatic output and the PHP helper use this template.
+do_action('cld_enqueue_frontend_assets');
 
 $already_liked = 0;
 $already_liked_type = 'na';
-$href = 'javascript:void(0)';
+$href = '#';
 
 /**
  * Cookie Validation
  */
-if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'cookie' && isset($_COOKIE['cld_' . $comment_id])) {
-    $already_liked = 1;
-    $already_liked_type = ($_COOKIE['cld_' . $comment_id] != 1) ? $_COOKIE['cld_' . $comment_id] : 'na';
+if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'cookie') {
+    $guest_token = $cld_library->get_guest_voter_token();
+    $vote_type = $cld_library->get_guest_vote_type($comment_id, $guest_token);
+    if ($vote_type !== '' || $cld_library->has_legacy_guest_vote($comment_id, $guest_token)) {
+        $already_liked = 1;
+        $already_liked_type = $vote_type;
+    }
 }
 /**
  * IP Validation
  */
 if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'ip') {
-    $user_ip = $cld_library->get_user_IP();
+    $user_ip = $cld_library->get_user_IP('');
     $liked_ips = get_comment_meta($comment_id, 'cld_ips', true);
-    $liked_ips_info = get_comment_meta($comment_id, 'cld_ips_info', true);
-    if (empty($liked_ips)) {
-        $liked_ips = array();
-    }
-    if (empty($liked_ips_info)) {
-        $liked_ips_info = array();
-    }
-    if ((in_array($user_ip, $liked_ips))) {
+    if ($user_ip !== '' && is_array($liked_ips) && in_array($user_ip, $liked_ips, true)) {
         $already_liked = 1;
-        if (isset($liked_ips_info[md5($user_ip)])) {
-            $already_liked_type = $liked_ips_info[md5($user_ip)];
-        } else {
-            $already_liked_type = 'na';
+        $liked_ips_info = get_comment_meta($comment_id, 'cld_ips_info', true);
+        $vote_type = $cld_library->get_guest_vote_type($comment_id, $cld_library->get_guest_voter_token(), $user_ip);
+        if ($vote_type !== '' && is_array($liked_ips_info) && isset($liked_ips_info[md5($user_ip)]) && $liked_ips_info[md5($user_ip)] === $vote_type) {
+            $already_liked_type = $vote_type;
         }
     }
 }
@@ -56,32 +56,24 @@ if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'ip') {
 if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'user') {
     if (is_user_logged_in()) {
         $liked_users = get_comment_meta($comment_id, 'cld_users', true);
-        $liked_users = (empty($liked_users)) ? array() : $liked_users;
-
         $liked_users_info = get_comment_meta($comment_id, 'cld_users_info', true);
-        $liked_users_info = (empty($liked_users_info)) ? array() : $liked_users_info;
-
         $current_user_id = get_current_user_id();
-        if (in_array($current_user_id, $liked_users)) {
+        if (is_array($liked_users) && (in_array($current_user_id, $liked_users, true) || in_array((string) $current_user_id, $liked_users, true))) {
             $already_liked = 1;
-            if (isset($liked_users_info[$current_user_id])) {
+            if (is_array($liked_users_info) && isset($liked_users_info[$current_user_id])) {
                 $already_liked_type = $liked_users_info[$current_user_id];
             } else {
                 $already_liked_type = 'na';
             }
         }
-        $href = 'javascript:void(0)';
-    } else {
-        if (!empty($cld_settings['basic_settings']['login_link'])) {
-            $href = $cld_settings['basic_settings']['login_link'];
-        } else {
-            $href = 'javascript:void(0)';
-        }
+    } elseif (!empty($cld_settings['basic_settings']['login_link'])) {
+        $href = esc_url_raw($cld_settings['basic_settings']['login_link']) ?: '#';
     }
 }
 
-$like_title = isset($cld_settings['basic_settings']['like_hover_text']) ? esc_attr($cld_settings['basic_settings']['like_hover_text']) : __('Like', CLD_TD);
-$dislike_title = isset($cld_settings['basic_settings']['dislike_hover_text']) ? esc_attr($cld_settings['basic_settings']['dislike_hover_text']) : __('Dislike', CLD_TD);
+$is_toggle = $cld_settings['basic_settings']['like_dislike_resistriction'] !== 'no';
+$like_title = isset($cld_settings['basic_settings']['like_hover_text']) ? esc_attr($cld_settings['basic_settings']['like_hover_text']) : __('Like', 'comments-like-dislike');
+$dislike_title = isset($cld_settings['basic_settings']['dislike_hover_text']) ? esc_attr($cld_settings['basic_settings']['dislike_hover_text']) : __('Dislike', 'comments-like-dislike');
 $like_count = get_comment_meta($comment_id, 'cld_like_count', true);
 $dislike_count = get_comment_meta($comment_id, 'cld_dislike_count', true);
 
@@ -133,4 +125,5 @@ $dislike_count = apply_filters('cld_dislike_count', $dislike_count, $comment_id)
         }
     }
     ?>
+    <span class="cld-vote-status" role="status"></span>
 </div>
