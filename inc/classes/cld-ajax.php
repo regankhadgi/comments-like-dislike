@@ -34,7 +34,22 @@ if (!class_exists('CLD_Ajax')) {
             $response = array('success' => false, 'message' => __('Invalid action', 'comments-like-dislike'));
 
             if (wp_verify_nonce($nonce, 'cld-ajax-nonce') && $comment_id && $this->is_vote_type($type) && $this->can_vote_on_comment($comment_id)) {
+                $settings = $this->get_settings();
+                $mode = $settings['basic_settings']['like_dislike_resistriction'];
+                $needs_cookie = !$undo && in_array($mode, array('cookie', 'ip'), true) && !$this->has_signed_voter_cookie();
                 $this->migrate_legacy_vote_cookies();
+                // A Set-Cookie header alone does not prove the browser accepted it.
+                if ($needs_cookie) {
+                    $id = $this->get_guest_voter_token();
+                    if ($id === '') {
+                        $id = wp_generate_password(32, false, false);
+                    }
+                    if (!headers_sent() && $this->is_guest_voter_token($id) && $this->send_guest_voter_cookie($id)) {
+                        wp_send_json(array('success' => false, 'code' => 'confirm_cookie'));
+                    }
+                    wp_send_json($response);
+                }
+
                 $before_hook = $undo ? 'cld_before_undo_ajax_process' : 'cld_before_ajax_process';
                 $after_hook = $undo ? 'cld_after_undo_ajax_process' : 'cld_after_ajax_process';
 
@@ -43,6 +58,9 @@ if (!class_exists('CLD_Ajax')) {
                 $vote = $this->with_vote_lock($comment_id, function () use ($comment_id, $type, $undo) {
                     return $this->save_vote($comment_id, $type, $undo);
                 });
+                if (is_wp_error($vote)) {
+                    wp_send_json(array('success' => false, 'code' => $vote->get_error_code()));
+                }
                 if ($vote !== false) {
                     if ($vote['guest_token'] !== '') {
                         $this->send_guest_voter_cookie($vote['guest_token']);
@@ -126,7 +144,7 @@ if (!class_exists('CLD_Ajax')) {
             $name = $this->guest_voter_cookie_name();
             $expires = time() + YEAR_IN_SECONDS;
             if (PHP_VERSION_ID >= 70300) {
-                $sent = setcookie($name, $token, array(
+                $sent = setcookie($name, $this->signed_voter_cookie($token), array(
                     'expires' => $expires,
                     'path' => '/',
                     'secure' => is_ssl(),
@@ -134,10 +152,10 @@ if (!class_exists('CLD_Ajax')) {
                     'samesite' => 'Lax',
                 ));
             } else {
-                $sent = setcookie($name, $token, $expires, '/', '', is_ssl(), true);
+                $sent = setcookie($name, $this->signed_voter_cookie($token), $expires, '/', '', is_ssl(), true);
             }
             if ($sent) {
-                $_COOKIE[$name] = $token;
+                $_COOKIE[$name] = $this->signed_voter_cookie($token);
                 $this->sent_guest_voter_token = $token;
             }
             return $sent;
@@ -195,10 +213,7 @@ if (!class_exists('CLD_Ajax')) {
                     if ($recorded_type !== '' || ($restriction === 'cookie' && $this->has_legacy_guest_vote($comment_id, $guest_token)) || headers_sent()) {
                         return false;
                     }
-                    if ($guest_token === '') {
-                        $guest_token = wp_generate_password(32, false, false);
-                    }
-                    if (!$this->is_guest_voter_token($guest_token)) {
+                    if (!$this->has_signed_voter_cookie()) {
                         return false;
                     }
                     $updates[$this->guest_vote_meta_key($comment_id, $guest_token, $ip)] = array(
@@ -218,10 +233,37 @@ if (!class_exists('CLD_Ajax')) {
 
             $count += $undo ? -1 : 1;
             $updates[$count_key] = $count;
+            // The comment lock serializes this check with the count and receipt writes.
+            $reservation = '';
+            if (!$undo && $restriction === 'cookie') {
+                $reservation = $this->reserve_guest_vote($comment_id, $guest_token);
+                if (is_wp_error($reservation)) {
+                    return $reservation;
+                }
+            }
             if (!$this->write_vote_metadata($comment_id, $updates)) {
+                if ($reservation !== '') {
+                    delete_transient($reservation);
+                }
                 return false;
             }
             return array('count' => $count, 'guest_token' => $guest_token);
+        }
+
+        private function reserve_guest_vote($comment_id, $token) {
+            $ip = $this->get_user_IP('');
+            if ($ip === '') {
+                return new WP_Error('invalid_address');
+            }
+
+            // Keep only keyed hashes. Allow the same voter to undo and vote again.
+            $key = 'cld_recent_' . wp_hash($comment_id . ':' . $ip, 'nonce');
+            $voter = wp_hash($comment_id . ':' . $token, 'nonce');
+            $recent = get_transient($key);
+            if ($recent !== false) {
+                return $recent === $voter ? '' : new WP_Error('vote_cooldown');
+            }
+            return set_transient($key, $voter, MINUTE_IN_SECONDS) ? $key : new WP_Error('vote_cooldown');
         }
 
         private function prepare_member_vote($comment_id, $type, $undo, $restriction, $member, &$updates) {

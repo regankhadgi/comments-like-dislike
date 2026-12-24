@@ -4,7 +4,7 @@ Donate link: http://wphappycoders.com/
 Tags: comments, comment, rating, like, dislike
 Requires at least: 5.5
 Tested up to: 7.2
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,16 @@ Yes you can disable the fontawesome from loading as well enabling "Disable Font 
 = Can I undo like or dislike action =
 When voting is restricted, you can undo a recorded vote by clicking the same icon again. Use the same browser for cookie or IP restriction, and the same account for logged-in user restriction. Older votes without a verifiable voter record remain in the totals. Unrestricted votes cannot be undone.
 
+= Why does guest voting require cookies? =
+
+Cookie and IP restrictions confirm a signed browser cookie before counting a new vote. Allow cookies and try again if prompted. In cookie mode, a different browser sharing the same IP address may have to wait one minute to vote on the same comment. This includes visitors behind a shared proxy. The cooldown uses temporary keyed hashes of the address and voter ID. You can still undo your own vote immediately.
+
+Guest restrictions reduce repeat voting but cannot identify unique people. Use account restriction for one vote per account. No restriction intentionally permits repeated votes.
+
+= Can I use my own voting styles? =
+
+In Design Settings, select Disable voting stylesheet to skip the built-in voting CSS and custom color rules. Provide your own layout, focus and selected states. Disable Fontawesome separately if your theme already provides the icons. Voting JavaScript stays enabled.
+
 = What happens to voting cookies from older versions? =
 Guest voting uses one browser cookie per site. On an uncached visit, older per-comment cookies are retired in small batches. The migrated records block repeat votes for up to one year from migration, and existing vote totals are preserved. Subdirectory multisite networks leave the older shared cookies to expire naturally.
 
@@ -99,6 +109,10 @@ Guest voting uses one browser cookie per site. On an uncached visit, older per-c
 Font Awesome Free 5.2.0 by Fonticons, Inc. Icons are licensed under CC BY 4.0, fonts under SIL OFL 1.1 and code under MIT. See https://fontawesome.com/license/free.
 
 == Changelog ==
+
+= 1.2.7 =
+* Confirm guest cookies before counting restricted votes and limit rapid repeat voting in cookie mode.
+* Add an independent option to disable the voting stylesheet.
 = 1.2.6 =
 * Validate votes and undo requests and protect counts during simultaneous updates.
 * Load voting assets on closed discussions and custom templates without a comment form.
@@ -212,6 +226,9 @@ Font Awesome Free 5.2.0 by Fonticons, Inc. Icons are licensed under CC BY 4.0, f
 
 
 == Upgrade Notice ==
+= 1.2.7 =
+Clear page and script caches so the updated voting script can confirm guest cookies. Existing settings and counts are retained.
+
 = 1.2.6 =
 Clear page and asset caches after updating. Existing counts and settings are retained. Older guest votes without a verifiable receipt cannot be undone.
 
