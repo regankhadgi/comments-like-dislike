@@ -20,6 +20,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install Subversion for the WordPress.org checks
+        run: |
+          if ! command -v svn >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y subversion
+          fi
+
       - name: Verify the published version
         run: bash .github/scripts/check-wordpress-release.sh listing
 
