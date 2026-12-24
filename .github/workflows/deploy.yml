@@ -39,6 +39,9 @@ jobs:
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
+      - name: Check Tested up to against stable WordPress
+        run: bash .github/check-tested-up-to.sh
+
       - name: Install Subversion for the WordPress.org checks
         run: |
           if ! command -v svn >/dev/null; then
