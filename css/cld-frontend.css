@@ -14,6 +14,9 @@
 .cld-count-wrap {
     margin-left: 5px;
 }
+.cld-vote-status {
+    display: block;
+}
 .cld-share-wrap {
     display: inline-block;
     margin-left: 50px;

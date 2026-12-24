@@ -21,87 +21,73 @@ function cld_getCookie(cname) {
 }
 
 jQuery(document).ready(function ($) {
-    var ajax_flag = 0;
-    $('body').on('click', '.cld-like-dislike-trigger', function () {
-        if (ajax_flag == 0) {
-            var selector = $(this);
-            var comment_id = $(this).data('comment-id');
-            var trigger_type = $(this).data('trigger-type');
-            var current_count = selector.closest('.cld-common-wrap').find('.cld-count-wrap').html();
-            var like_dislike_flag = 1;
-            var already_liked = $(this).data('already-liked');
-            var restriction_type = $(this).data('restriction');
-            if (already_liked == 0) {
-                $.ajax({
-                    type: 'post',
-                    url: cld_js_object.admin_ajax_url,
-                    data: {
-                        comment_id: comment_id,
-                        action: 'cld_comment_ajax_action',
-                        type: trigger_type,
-                        _wpnonce: cld_js_object.admin_ajax_nonce
-                    },
-                    beforeSend: function (xhr) {
-                        ajax_flag = 1;
-                    },
-                    success: function (res) {
-                        ajax_flag = 0;
-                        res = $.parseJSON(res);
-                        if (res.success) {
-                            var latest_count = res.latest_count;
-                            selector.closest('.cld-common-wrap').find('.cld-count-wrap').html(latest_count);
-                            if (restriction_type != 'no') {
-                                selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').data('already-liked', 1);
-                                selector.addClass('cld-undo-trigger');
-                                selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').addClass('cld-prevent');
-                            }
-                        }
-                    }
+    var requestPending = false;
 
-                });
+    $('.cld-like-dislike-wrap br,.cld-like-dislike-wrap p').remove();
+
+    $('body').on('keydown', '.cld-like-dislike-trigger[role="button"]', function (event) {
+        if (event.key === ' ') {
+            event.preventDefault();
+            if (!event.originalEvent || !event.originalEvent.repeat) {
+                $(this).trigger('click');
             }
         }
     });
-    $('.cld-like-dislike-wrap br,.cld-like-dislike-wrap p').remove();
 
-    $('body').on('click', '.cld-undo-trigger', function () {
-        if (ajax_flag == 0) {
-            var selector = $(this);
-            var comment_id = $(this).data('comment-id');
-            var trigger_type = $(this).data('trigger-type');
-            var current_count = selector.closest('.cld-common-wrap').find('.cld-count-wrap').html();
-            var like_dislike_flag = 1;
-            var already_liked = $(this).data('already-liked');
-            var restriction_type = $(this).data('restriction');
-            if (already_liked == 1) {
-                $.ajax({
-                    type: 'post',
-                    url: cld_js_object.admin_ajax_url,
-                    data: {
-                        comment_id: comment_id,
-                        action: 'cld_comment_undo_ajax_action',
-                        type: trigger_type,
-                        _wpnonce: cld_js_object.admin_ajax_nonce
-                    },
-                    beforeSend: function (xhr) {
-                        ajax_flag = 1;
-                    },
-                    success: function (res) {
-                        ajax_flag = 0;
-                        res = $.parseJSON(res);
-                        if (res.success) {
-                            var latest_count = res.latest_count;
-                            selector.closest('.cld-common-wrap').find('.cld-count-wrap').html(latest_count);
-                            if (restriction_type != 'no') {
-                                selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').data('already-liked', 0);
-                                selector.removeClass('cld-undo-trigger');
-                                selector.closest('.cld-like-dislike-wrap').find('.cld-like-dislike-trigger').removeClass('cld-prevent');
-                            }
-                        }
-                    }
-
-                });
-            }
+    $('body').on('click', '.cld-like-dislike-trigger, .cld-undo-trigger', function (event) {
+        var trigger = $(this);
+        if (trigger.attr('role') !== 'button' && trigger.attr('href') !== 'javascript:void(0)') {
+            return;
         }
+        event.preventDefault();
+        var undo = trigger.hasClass('cld-undo-trigger');
+        var alreadyVoted = Number(trigger.data('already-liked'));
+        if (requestPending || alreadyVoted !== (undo ? 1 : 0)) {
+            return;
+        }
+
+        var controls = trigger.closest('.cld-like-dislike-wrap');
+        var status = controls.find('.cld-vote-status');
+        var errorMessage = cld_js_object.vote_error;
+
+        // Serialize requests so concurrent first votes cannot replace the browser's voting cookie.
+        requestPending = true;
+        controls.attr('aria-busy', 'true');
+        status.empty();
+
+        $.ajax({
+            type: 'POST',
+            url: cld_js_object.admin_ajax_url,
+            dataType: 'json',
+            timeout: 15000,
+            data: {
+                comment_id: trigger.data('comment-id'),
+                action: undo ? 'cld_comment_undo_ajax_action' : 'cld_comment_ajax_action',
+                type: trigger.data('trigger-type'),
+                _wpnonce: cld_js_object.admin_ajax_nonce
+            }
+        }).always(function () {
+            requestPending = false;
+            controls.removeAttr('aria-busy');
+        }).done(function (response) {
+            if (!response || response.success !== true || typeof response.latest_count !== 'number') {
+                status.text(errorMessage);
+                return;
+            }
+
+            var matching = $('.cld-like-dislike-trigger[data-comment-id="' + trigger.data('comment-id') + '"]');
+            var voted = matching.filter('[data-trigger-type="' + trigger.data('trigger-type') + '"]');
+            voted.closest('.cld-common-wrap').find('.cld-count-wrap').text(response.latest_count);
+            if (trigger.data('restriction') !== 'no') {
+                matching
+                    .data('already-liked', undo ? 0 : 1)
+                    .toggleClass('cld-prevent', !undo);
+                matching.attr('aria-disabled', String(!undo));
+                voted.attr('aria-pressed', String(!undo)).attr('aria-disabled', 'false')
+                    .toggleClass('cld-undo-trigger', !undo);
+            }
+        }).fail(function () {
+            status.text(errorMessage);
+        });
     });
 });

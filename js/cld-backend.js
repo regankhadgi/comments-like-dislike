@@ -54,13 +54,9 @@ jQuery(document).ready(function ($) {
                 .on('select', function (e) {
                     // This will return the selected image from the Media Uploader, the result is an object
                     var uploaded_image = image.state().get('selection').first();
-                    // We convert uploaded_image to a JSON object to make accessing it easier
-                    // Output to the console uploaded_image
-                    console.log(uploaded_image);
                     var image_url = uploaded_image.toJSON().url;
-                    // Let's assign the url value to the input field
                     selector.parent().find('input[type="text"]').val(image_url);
-                    selector.parent().find('.cld-preview-holder').html('<img src="' + image_url + '"/>');
+                    selector.parent().find('.cld-preview-holder').empty().append($('<img>', {src: image_url, alt: ''}));
                 });
     });
 
@@ -68,36 +64,25 @@ jQuery(document).ready(function ($) {
      * Save Settings
      */
     $('.cld-settings-save-trigger').click(function () {
-        var settings_data = '';
-        $('.cld-form-field').each(function () {
-            var value = $(this).val();
-            if ($(this).attr('type') && $(this).attr('type') == 'checkbox') {
-                if (!$(this).is(':checked')) {
-                    var value = 0;
-                }
-            }
-
-            var name = $(this).attr('name');
-            var parse_value = name + '=' + value;
-            if (settings_data != '') {
-                settings_data += '&' + parse_value;
-            } else {
-                settings_data = parse_value;
-            }
-        });
-        settings_data = encodeURI(settings_data);
+        var fields = $('.cld-form-field[name]').map(function () {
+            var field = $(this);
+            return {
+                name: field.attr('name'),
+                value: field.is(':checkbox') && !this.checked ? '0' : field.val()
+            };
+        }).get();
         $.ajax({
             type: 'post',
             url: cld_admin_js_object.admin_ajax_url,
             data: {
                 action: 'cld_settings_save_action',
-                settings_data: settings_data,
+                settings_data: $.param(fields),
                 _wpnonce: cld_admin_js_object.admin_ajax_nonce
             },
             beforeSend: function (xhr) {
                 clearTimeout(info_timer);
                 $('.cld-info-wrap').slideDown(500);
-                $('.cld-info').html(cld_admin_js_object.messages.wait)
+                $('.cld-info').text(cld_admin_js_object.messages.wait)
                 $('.cld-loader').show();
             },
             success: function (res) {
@@ -134,7 +119,7 @@ jQuery(document).ready(function ($) {
                 beforeSend: function (xhr) {
                     clearTimeout(info_timer);
                     $('.cld-info-wrap').slideDown(500);
-                    $('.cld-info').html(cld_admin_js_object.messages.wait)
+                    $('.cld-info').text(cld_admin_js_object.messages.wait)
                     $('.cld-loader').show();
                 },
                 success: function (res) {

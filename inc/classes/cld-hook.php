@@ -1,4 +1,5 @@
 <?php
+defined('ABSPATH') or exit;
 
 if (!class_exists('CLD_Comments_Hooks')) {
 
@@ -8,7 +9,6 @@ if (!class_exists('CLD_Comments_Hooks')) {
             parent::__construct();
             add_filter('comment_text', array($this, 'comments_like_dislike'), 200, 2); // hook to add html for like dislike
             add_action('cld_like_dislike_output', array($this, 'generate_like_dislike_html'), 10, 2);
-            add_action('wp_head', array($this, 'custom_styles'));
         }
 
         function comments_like_dislike($comment_text, $comment = null) {
@@ -65,20 +65,6 @@ if (!class_exists('CLD_Comments_Hooks')) {
             include(CLD_PATH . '/inc/views/frontend/like-dislike-html.php');
         }
 
-        function custom_styles() {
-            $cld_settings = $this->cld_settings;
-            echo "<style>";
-            if (!empty($cld_settings['design_settings']['icon_color'])) {
-                echo 'a.cld-like-dislike-trigger {color: ' . esc_html($cld_settings['design_settings']['icon_color']) . ';}';
-            }
-            if (!empty($cld_settings['design_settings']['count_color'])) {
-                echo 'span.cld-count-wrap {color: ' . esc_html($cld_settings['design_settings']['count_color']) . ';}';
-            }
-            if (!empty($cld_settings['design_settings']['already_liked_color'])) {
-                echo 'a.cld-prevent.cld-undo-trigger  {color: ' . esc_html($cld_settings['design_settings']['already_liked_color']) . ';}';
-            }
-            echo "</style>";
-        }
     }
 
     new CLD_Comments_Hooks();

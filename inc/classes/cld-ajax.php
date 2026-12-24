@@ -1,11 +1,16 @@
 <?php
 
+defined('ABSPATH') or exit;
+
 if (!class_exists('CLD_Ajax')) {
 
     class CLD_Ajax extends CLD_Library {
 
+        private $sent_guest_voter_token = '';
+
         function __construct() {
             parent::__construct();
+            add_action('template_redirect', array($this, 'migrate_legacy_vote_cookies'));
             add_action('wp_ajax_cld_comment_ajax_action', array($this, 'like_dislike_action'));
             add_action('wp_ajax_nopriv_cld_comment_ajax_action', array($this, 'like_dislike_action'));
 
@@ -14,306 +19,251 @@ if (!class_exists('CLD_Ajax')) {
         }
 
         function like_dislike_action() {
-            if (isset($_POST['_wpnonce']) && wp_verify_nonce($_POST['_wpnonce'], 'cld-ajax-nonce')) {
-                $comment_id = isset($_POST['comment_id']) ? sanitize_text_field(wp_unslash($_POST['comment_id'])) : '';
-                /**
-                 * Action cld_before_ajax_process
-                 * Fires just before the ajax process
-                 *
-                 * @param type int $comment_id
-                 *
-                 * @since 1.0.7
-                 */
-                do_action('cld_before_ajax_process', $comment_id);
-
-
-
-                $type = isset($_POST['type']) ? sanitize_text_field(wp_unslash($_POST['type'])) : '';
-
-                $cld_settings = $this->cld_settings;
-                /**
-                 * Cookie Validation
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'cookie' && isset($_COOKIE['cld_' . $comment_id])) {
-                    $response_array = array('success' => false, 'message' => 'Invalid action');
-                    echo json_encode($response_array);
-                    die();
-                }
-                /**
-                 * IP Validation
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'ip') {
-                    $user_ip = $this->get_user_IP();
-
-                    $liked_ips = get_comment_meta($comment_id, 'cld_ips', true);
-
-                    if (empty($liked_ips)) {
-                        $liked_ips = array();
-                    }
-                    if ((in_array($user_ip, $liked_ips))) {
-                        $response_array = array('success' => false, 'message' => 'Invalid action');
-                        echo json_encode($response_array);
-                        die();
-                    }
-                }
-                /**
-                 * User Logged in validation
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'user') {
-                    if (is_user_logged_in()) {
-                        $liked_users = get_comment_meta($comment_id, 'cld_users', true);
-                        $liked_users = (empty($liked_users)) ? array() : $liked_users;
-                        $current_user_id = get_current_user_id();
-                        if (in_array($current_user_id, $liked_users)) {
-                            $response_array = array('success' => false, 'message' => 'Invalid action');
-                            echo json_encode($response_array);
-                            die();
-                        }
-                    } else {
-                        $response_array = array('success' => false, 'message' => 'Invalid action');
-                        echo json_encode($response_array);
-                        die();
-                    }
-                }
-                if ($type == 'like') {
-                    $like_count = get_comment_meta($comment_id, 'cld_like_count', true);
-                    if (empty($like_count)) {
-                        $like_count = 0;
-                    }
-                    $like_count = $like_count + 1;
-                    $check = update_comment_meta($comment_id, 'cld_like_count', $like_count);
-
-                    if ($check) {
-
-                        $response_array = array('success' => true, 'latest_count' => $like_count);
-                    } else {
-                        $response_array = array('success' => false, 'latest_count' => $like_count);
-                    }
-                } else {
-                    $dislike_count = get_comment_meta($comment_id, 'cld_dislike_count', true);
-                    if (empty($dislike_count)) {
-                        $dislike_count = 0;
-                    }
-                    $dislike_count = $dislike_count + 1;
-                    $check = update_comment_meta($comment_id, 'cld_dislike_count', $dislike_count);
-                    if ($check) {
-                        $response_array = array('success' => true, 'latest_count' => $dislike_count);
-                    } else {
-                        $response_array = array('success' => false, 'latest_count' => $dislike_count);
-                    }
-                }
-
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'cookie') {
-                    $cookie_name = 'cld_' . $comment_id;
-                    setcookie($cookie_name, $type, time() + 3600 * 24 * 365, '/');
-                }
-                /**
-                 * Check the liked ips and insert the user ips for future checking
-                 *
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'ip') {
-                    $liked_ips = get_comment_meta($comment_id, 'cld_ips', true);
-                    $liked_ips = (empty($liked_ips)) ? array() : $liked_ips;
-
-                    $liked_ips_info = get_comment_meta($comment_id, 'cld_ips_info', true);
-                    $liked_ips_info = (empty($liked_ips_info)) ? array() : $liked_ips_info;
-                    if (!in_array($user_ip, $liked_ips)) {
-                        $liked_ips[] = $user_ip;
-                        $liked_ips_info[md5($user_ip)] = $type;
-                    }
-
-                    update_comment_meta($comment_id, 'cld_ips', $liked_ips);
-                    update_comment_meta($comment_id, 'cld_ips_info', $liked_ips_info);
-                }
-                /**
-                 * Check if user is logged in to check user login for like dislike action
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'user') {
-                    if (is_user_logged_in()) {
-
-                        $liked_users = get_comment_meta($comment_id, 'cld_users', true);
-                        $liked_users = (empty($liked_users)) ? array() : $liked_users;
-
-                        $liked_users_info = get_comment_meta($comment_id, 'cld_users_info', true);
-                        $liked_users_info = (empty($liked_users_info)) ? array() : $liked_users_info;
-
-                        $current_user_id = get_current_user_id();
-                        if (!in_array($current_user_id, $liked_users)) {
-                            $liked_users[] = $current_user_id;
-                        }
-                        $liked_users_info[$current_user_id] = $type;
-                        update_comment_meta($comment_id, 'cld_users', $liked_users);
-                        update_comment_meta($comment_id, 'cld_users_info', $liked_users_info);
-                    }
-                }
-                /**
-                 * Action cld_after_ajax_process
-                 *
-                 * @param type int $comment_id
-                 *
-                 * @since 1.0.7
-                 */
-                do_action('cld_after_ajax_process', $comment_id);
-                echo json_encode($response_array);
-
-                //$this->print_array( $response_array );
-                die();
-            } else {
-                die('No script kiddies please!');
-            }
+            $this->handle_vote(false);
         }
+
         function like_dislike_undo_action() {
-            if (isset($_POST['_wpnonce']) && wp_verify_nonce($_POST['_wpnonce'], 'cld-ajax-nonce')) {
-                $comment_id = isset($_POST['comment_id']) ? sanitize_text_field(wp_unslash($_POST['comment_id'])) : '';
-                /**
-                 * Action cld_before_undo_ajax_process
-                 * Fires just before the undo ajax process
-                 *
-                 * @param type int $comment_id
-                 *
-                 * @since 1.1.9
-                 */
-                do_action('cld_before_undo_ajax_process', $comment_id);
+            $this->handle_vote(true);
+        }
 
+        private function handle_vote($undo) {
+            $nonce = isset($_POST['_wpnonce']) && is_string($_POST['_wpnonce']) ? sanitize_text_field(wp_unslash($_POST['_wpnonce'])) : '';
+            $posted_id = isset($_POST['comment_id']) && is_string($_POST['comment_id']) ? wp_unslash($_POST['comment_id']) : '';
+            $comment_id = filter_var($posted_id, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+            $type = isset($_POST['type']) && is_string($_POST['type']) ? wp_unslash($_POST['type']) : '';
+            $response = array('success' => false, 'message' => __('Invalid action', 'comments-like-dislike'));
 
+            if (wp_verify_nonce($nonce, 'cld-ajax-nonce') && $comment_id && $this->is_vote_type($type) && $this->can_vote_on_comment($comment_id)) {
+                $this->migrate_legacy_vote_cookies();
+                $before_hook = $undo ? 'cld_before_undo_ajax_process' : 'cld_before_ajax_process';
+                $after_hook = $undo ? 'cld_after_undo_ajax_process' : 'cld_after_ajax_process';
 
-                $type = isset($_POST['type']) ? sanitize_text_field(wp_unslash($_POST['type'])) : '';
-
-                $cld_settings = $this->cld_settings;
-
-                /**
-                 * Cookie Validation
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'cookie' && !isset($_COOKIE['cld_' . $comment_id])) {
-                    $response_array = array('success' => false, 'message' => 'Invalid action');
-                    echo json_encode($response_array);
-                    die();
+                // Keep the legacy hook argument and run callbacks outside the database lock.
+                do_action($before_hook, (string) $comment_id);
+                $vote = $this->with_vote_lock($comment_id, function () use ($comment_id, $type, $undo) {
+                    return $this->save_vote($comment_id, $type, $undo);
+                });
+                if ($vote !== false) {
+                    if ($vote['guest_token'] !== '') {
+                        $this->send_guest_voter_cookie($vote['guest_token']);
+                    }
+                    $response = array('success' => true, 'latest_count' => $vote['count']);
+                    do_action($after_hook, (string) $comment_id);
                 }
-                /**
-                 * IP Validation
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'ip') {
-                    $user_ip = $this->get_user_IP();
+            }
 
-                    $liked_ips = get_comment_meta($comment_id, 'cld_ips', true);
+            // The existing frontend parses a text response as JSON.
+            echo wp_json_encode($response);
+            wp_die();
+        }
 
-                    if (empty($liked_ips)) {
-                        $liked_ips = array();
-                    }
-                    if ((!in_array($user_ip, $liked_ips))) {
-                        $response_array = array('success' => false, 'message' => 'Invalid action');
-                        echo json_encode($response_array);
-                        die();
-                    }
-                }
-                /**
-                 * User Logged in validation
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'user') {
-                    if (is_user_logged_in()) {
-                        $liked_users = get_comment_meta($comment_id, 'cld_users', true);
-                        $liked_users = (empty($liked_users)) ? array() : $liked_users;
-                        $current_user_id = get_current_user_id();
-                        if (!in_array($current_user_id, $liked_users)) {
-                            $response_array = array('success' => false, 'message' => 'Invalid action');
-                            echo json_encode($response_array);
-                            die();
-                        }
-                    } else {
-                        $response_array = array('success' => false, 'message' => 'Invalid action');
-                        echo json_encode($response_array);
-                        die();
-                    }
-                }
-                if ($type == 'like') {
-                    $like_count = get_comment_meta($comment_id, 'cld_like_count', true);
-                    if (empty($like_count)) {
-                        $like_count = 0;
-                    }
-                    $like_count = $like_count - 1;
-                    $check = update_comment_meta($comment_id, 'cld_like_count', $like_count);
+        function migrate_legacy_vote_cookies() {
+            // Old cookies are shared by sites on the same host in a subdirectory network.
+            if (headers_sent() || (is_multisite() && !is_subdomain_install())) {
+                return;
+            }
 
-                    if ($check) {
-
-                        $response_array = array('success' => true, 'latest_count' => $like_count);
-                    } else {
-                        $response_array = array('success' => false, 'latest_count' => $like_count);
-                    }
-                } else {
-                    $dislike_count = get_comment_meta($comment_id, 'cld_dislike_count', true);
-                    if (empty($dislike_count)) {
-                        $dislike_count = 0;
-                    }
-                    $dislike_count = $dislike_count - 1;
-                    $check = update_comment_meta($comment_id, 'cld_dislike_count', $dislike_count);
-                    if ($check) {
-                        $response_array = array('success' => true, 'latest_count' => $dislike_count);
-                    } else {
-                        $response_array = array('success' => false, 'latest_count' => $dislike_count);
-                    }
+            $cookies = array();
+            foreach (array_keys($_COOKIE) as $name) {
+                if (!preg_match('/\Acld_([1-9][0-9]*)\z/', (string) $name, $matches) || !$this->is_legacy_vote_cookie($name)) {
+                    continue;
                 }
 
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'cookie') {
-                    $cookie_name = 'cld_' . $comment_id;
-                    setcookie($cookie_name, $type, time() - 3600 * 24 * 365, '/');
+                $comment_id = filter_var($matches[1], FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+                if ($comment_id !== false) {
+                    $cookies[$name] = $comment_id;
                 }
-                /**
-                 * Check the liked ips and insert the user ips for future checking
-                 *
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'ip') {
-                    $liked_ips = get_comment_meta($comment_id, 'cld_ips', true);
-                    $liked_ips = (empty($liked_ips)) ? array() : $liked_ips;
+                // Keep the expiration headers small even for browsers with many old cookies.
+                if (count($cookies) >= 10) {
+                    break;
+                }
+            }
+            if (!$cookies) {
+                return;
+            }
 
-                    $liked_ips_info = get_comment_meta($comment_id, 'cld_ips_info', true);
-                    $liked_ips_info = (empty($liked_ips_info)) ? array() : $liked_ips_info;
-                    if (in_array($user_ip, $liked_ips)) {
-                        $liked_ips = array_diff($liked_ips, [$user_ip]);
-                        unset($liked_ips_info[md5($user_ip)]);
+            $token = $this->get_guest_voter_token();
+            if ($token === '') {
+                $token = wp_generate_password(32, false, false);
+            }
+            if (!$this->is_guest_voter_token($token)) {
+                return;
+            }
+
+            nocache_headers();
+            // Older WordPress versions omit these directives for anonymous requests.
+            header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+            if (!$this->send_guest_voter_cookie($token)) {
+                return;
+            }
+
+            // Browsers do not send the old expiration date with the cookie.
+            $expires = time() + YEAR_IN_SECONDS;
+            foreach ($cookies as $name => $comment_id) {
+                $saved = $this->with_vote_lock($comment_id, function () use ($comment_id, $token, $expires) {
+                    if (!get_comment($comment_id) || $this->get_active_guest_vote($comment_id, $token)) {
+                        return true;
                     }
 
-                    update_comment_meta($comment_id, 'cld_ips', $liked_ips);
-                    update_comment_meta($comment_id, 'cld_ips_info', $liked_ips_info);
+                    // Legacy cookies prove neither ownership nor the original vote direction.
+                    return false !== update_comment_meta($comment_id, $this->guest_vote_meta_key($comment_id, $token, ''), array(
+                        'type' => 'legacy',
+                        'expires' => $expires,
+                    ));
+                }, 0);
+
+                if ($saved && setcookie($name, '', time() - YEAR_IN_SECONDS, '/')) {
+                    unset($_COOKIE[$name]);
                 }
-                /**
-                 * Check if user is logged in to check user login for like dislike action
-                 */
-                if ($cld_settings['basic_settings']['like_dislike_resistriction'] == 'user') {
-                    if (is_user_logged_in()) {
-
-                        $liked_users = get_comment_meta($comment_id, 'cld_users', true);
-                        $liked_users = (empty($liked_users)) ? array() : $liked_users;
-
-                        $liked_users_info = get_comment_meta($comment_id, 'cld_users_info', true);
-                        $liked_users_info = (empty($liked_users_info)) ? array() : $liked_users_info;
-
-                        $current_user_id = get_current_user_id();
-                        if (in_array($current_user_id, $liked_users)) {
-                            $liked_users = array_diff($liked_users, [$current_user_id]);
-                            unset($liked_users_info[$current_user_id]);
-                        }
-
-                        update_comment_meta($comment_id, 'cld_users', $liked_users);
-                        update_comment_meta($comment_id, 'cld_users_info', $liked_users_info);
-                    }
-                }
-                /**
-                 * Action cld_after_undo_ajax_process
-                 * Fires just after the undo ajax process
-                 *
-                 * @param type int $comment_id
-                 *
-                 * @since 1.1.9
-                 */
-                do_action('cld_after_undo_ajax_process', $comment_id);
-                echo json_encode($response_array);
-
-                //$this->print_array( $response_array );
-                die();
-            } else {
-                die('No script kiddies please!');
             }
         }
+
+        private function send_guest_voter_cookie($token) {
+            if ($this->sent_guest_voter_token === $token) {
+                return true;
+            }
+
+            $name = $this->guest_voter_cookie_name();
+            $expires = time() + YEAR_IN_SECONDS;
+            if (PHP_VERSION_ID >= 70300) {
+                $sent = setcookie($name, $token, array(
+                    'expires' => $expires,
+                    'path' => '/',
+                    'secure' => is_ssl(),
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ));
+            } else {
+                $sent = setcookie($name, $token, $expires, '/', '', is_ssl(), true);
+            }
+            if ($sent) {
+                $_COOKIE[$name] = $token;
+                $this->sent_guest_voter_token = $token;
+            }
+            return $sent;
+        }
+
+        private function can_vote_on_comment($comment_id) {
+            $comment = get_comment($comment_id);
+            if (!$comment || 'approved' !== wp_get_comment_status($comment)) {
+                return false;
+            }
+
+            $post = get_post($comment->comment_post_ID);
+            if (!$post || !is_post_type_viewable($post->post_type) || post_password_required($post)) {
+                return false;
+            }
+
+            $status = get_post_status_object(get_post_status($post));
+            return $status && ($status->public || ($status->private && current_user_can('read_post', $post->ID)));
+        }
+
+        private function save_vote($comment_id, $type, $undo) {
+            if (!$this->can_vote_on_comment($comment_id)) {
+                return false;
+            }
+
+            $settings = $this->get_settings();
+            $display = $settings['basic_settings']['like_dislike_display'];
+            if (!$undo && (($display === 'like_only' && $type === 'dislike') || ($display === 'dislike_only' && $type === 'like'))) {
+                return false;
+            }
+
+            $restriction = $settings['basic_settings']['like_dislike_resistriction'];
+            $updates = array();
+            $guest_token = '';
+
+            if ($restriction === 'user' || $restriction === 'ip') {
+                $member = $restriction === 'user' ? get_current_user_id() : $this->get_user_IP('');
+                if (!$member || !$this->prepare_member_vote($comment_id, $type, $undo, $restriction, $member, $updates)) {
+                    return false;
+                }
+            }
+
+            if ($restriction === 'cookie' || $restriction === 'ip') {
+                $ip = $restriction === 'ip' ? $member : '';
+                $guest_token = $this->get_guest_voter_token();
+                $recorded_type = $this->get_guest_vote_type($comment_id, $guest_token, $ip);
+
+                if ($undo) {
+                    if ($recorded_type !== $type) {
+                        return false;
+                    }
+                    $updates[$this->guest_vote_meta_key($comment_id, $guest_token, $ip)] = null;
+                    $guest_token = '';
+                } else {
+                    if ($recorded_type !== '' || ($restriction === 'cookie' && $this->has_legacy_guest_vote($comment_id, $guest_token)) || headers_sent()) {
+                        return false;
+                    }
+                    if ($guest_token === '') {
+                        $guest_token = wp_generate_password(32, false, false);
+                    }
+                    if (!$this->is_guest_voter_token($guest_token)) {
+                        return false;
+                    }
+                    $updates[$this->guest_vote_meta_key($comment_id, $guest_token, $ip)] = array(
+                        'type' => $type,
+                        'expires' => $restriction === 'cookie' ? time() + YEAR_IN_SECONDS : 0,
+                    );
+                }
+            } elseif ($restriction !== 'user' && ($restriction !== 'no' || $undo)) {
+                return false;
+            }
+
+            $count_key = 'cld_' . $type . '_count';
+            $count = $this->parse_vote_count(get_comment_meta($comment_id, $count_key, true));
+            if ($count === false || ($undo && $count === 0) || (!$undo && $count === PHP_INT_MAX)) {
+                return false;
+            }
+
+            $count += $undo ? -1 : 1;
+            $updates[$count_key] = $count;
+            if (!$this->write_vote_metadata($comment_id, $updates)) {
+                return false;
+            }
+            return array('count' => $count, 'guest_token' => $guest_token);
+        }
+
+        private function prepare_member_vote($comment_id, $type, $undo, $restriction, $member, &$updates) {
+            $members_key = $restriction === 'user' ? 'cld_users' : 'cld_ips';
+            $types_key = $members_key . '_info';
+            $type_index = $restriction === 'user' ? $member : md5($member);
+            $members = get_comment_meta($comment_id, $members_key, true);
+            $types = get_comment_meta($comment_id, $types_key, true);
+            $members = $members === '' ? array() : $members;
+            $types = $types === '' ? array() : $types;
+            if (!is_array($members) || !is_array($types)) {
+                return false;
+            }
+
+            // Older user records can represent the same account ID as a string.
+            $indexes = array_keys($members, $member, true);
+            if ($restriction === 'user') {
+                $indexes = array_merge($indexes, array_keys($members, (string) $member, true));
+            }
+            $recorded_type = isset($types[$type_index]) ? $types[$type_index] : '';
+
+            if ($undo) {
+                if (!$indexes || $recorded_type !== $type) {
+                    return false;
+                }
+                $members = array_diff_key($members, array_flip($indexes));
+                unset($types[$type_index]);
+            } else {
+                if ($indexes) {
+                    return false;
+                }
+                $members[] = $member;
+                $types[$type_index] = $type;
+            }
+
+            $updates[$members_key] = $members;
+            if ($undo || $recorded_type !== $type) {
+                $updates[$types_key] = $types;
+            }
+            return true;
+        }
+
     }
 
     new CLD_Ajax();

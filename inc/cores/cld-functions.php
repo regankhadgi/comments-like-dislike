@@ -1,4 +1,5 @@
 <?php
+defined('ABSPATH') or exit;
 
 if (!function_exists('comments_like_dislike')) {
 

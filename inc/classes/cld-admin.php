@@ -62,40 +62,57 @@ if (!class_exists('CLD_Admin')) {
         }
 
         function save_settings() {
-            if (isset($_POST['_wpnonce']) && wp_verify_nonce($_POST['_wpnonce'], 'cld-backend-ajax-nonce') && current_user_can('manage_options')) {
-                $_POST = stripslashes_deep($_POST);
-                $settings_data = array();
-                $cld_settings = array();
-                $posted_settings = isset($_POST['settings_data']) ? $_POST['settings_data'] : '';
-                parse_str($posted_settings, $settings_data);
-
-                if (!empty($settings_data['cld_settings']) && is_array($settings_data['cld_settings'])) {
-                    foreach ($settings_data['cld_settings'] as $key => $val) {
-                        $cld_settings[$key] = is_array($val) ? array_map('sanitize_text_field', $val) : sanitize_text_field($val);
-                    }
-                }
-                /**
-                 * Fires before storing the settings array into database
-                 *
-                 * @param type array $settings_data - before sanitization
-                 * @param type array $cld_settings - after sanitization
-                 *
-                 * @since 1.0.0
-                 */
-                do_action('cld_before_save_settings', $settings_data, $cld_settings);
-
-                /**
-                 * Filters the settings stored in the database
-                 *
-                 * @param type array $cld_settings
-                 *
-                 * @since 1.0.0
-                 */
-                update_option('cld_settings', apply_filters('cld_settings', $cld_settings));
-                die(__('Settings saved successfully', CLD_TD));
-            } else {
-                die('No script kiddies please!!');
+            $nonce = isset($_POST['_wpnonce']) && is_string($_POST['_wpnonce']) ? sanitize_text_field(wp_unslash($_POST['_wpnonce'])) : '';
+            if (!wp_verify_nonce($nonce, 'cld-backend-ajax-nonce') || !current_user_can('manage_options')) {
+                $this->no_permission();
             }
+
+            $posted_settings = isset($_POST['settings_data']) && is_string($_POST['settings_data']) ? wp_unslash($_POST['settings_data']) : '';
+            parse_str($posted_settings, $settings_data);
+            if (empty($settings_data['cld_settings']) || !is_array($settings_data['cld_settings'])) {
+                die(esc_html__('Invalid settings data.', 'comments-like-dislike'));
+            }
+
+            $url_fields = array(
+                'basic_settings' => array('login_link'),
+                'design_settings' => array('like_icon', 'dislike_icon'),
+            );
+            $cld_settings = array();
+            foreach ($settings_data['cld_settings'] as $section => $values) {
+                if (!is_array($values)) {
+                    $cld_settings[$section] = sanitize_text_field($values);
+                    continue;
+                }
+                $cld_settings[$section] = array();
+                foreach ($values as $field => $value) {
+                    if ($section === 'design_settings' && in_array($field, array('icon_color', 'count_color', 'already_liked_color'), true)) {
+                        $cld_settings[$section][$field] = is_string($value) ? (string) sanitize_hex_color($value) : '';
+                        continue;
+                    }
+                    $is_url = isset($url_fields[$section]) && in_array($field, $url_fields[$section], true);
+                    $cld_settings[$section][$field] = $is_url && is_string($value) ? esc_url_raw($value) : sanitize_text_field($value);
+                }
+            }
+
+            /**
+             * Fires before storing the settings array into database
+             *
+             * @param type array $settings_data - before sanitization
+             * @param type array $cld_settings - after sanitization
+             *
+             * @since 1.0.0
+             */
+            do_action('cld_before_save_settings', $settings_data, $cld_settings);
+
+            /**
+             * Filters the settings stored in the database
+             *
+             * @param type array $cld_settings
+             *
+             * @since 1.0.0
+             */
+            update_option('cld_settings', apply_filters('cld_settings', $cld_settings));
+            die(esc_html__('Settings saved successfully', 'comments-like-dislike'));
         }
 
         function no_permission() {
@@ -103,10 +120,11 @@ if (!class_exists('CLD_Admin')) {
         }
 
         function restore_settings() {
-            if (isset($_POST['_wpnonce']) && wp_verify_nonce($_POST['_wpnonce'], 'cld-backend-ajax-nonce') && current_user_can('manage_options')) {
+            $nonce = isset($_POST['_wpnonce']) && is_string($_POST['_wpnonce']) ? sanitize_text_field(wp_unslash($_POST['_wpnonce'])) : '';
+            if (wp_verify_nonce($nonce, 'cld-backend-ajax-nonce') && current_user_can('manage_options')) {
                 $default_settings = $this->get_default_settings();
                 update_option('cld_settings', $default_settings);
-                die(__('Settings restored successfully.Redirecting...', CLD_TD));
+                die(esc_html__('Settings restored successfully.Redirecting...', 'comments-like-dislike'));
             } else {
                 die('No script kiddies please!!');
             }
@@ -119,7 +137,7 @@ if (!class_exists('CLD_Admin')) {
          */
         function add_setting_link($links) {
             $settings_link = array(
-                '<a href="' . admin_url('edit-comments.php?page=comments-like-dislike') . '">' . __('Settings', CLD_TD) . '</a>',
+                '<a href="' . admin_url('edit-comments.php?page=comments-like-dislike') . '">' . esc_html__('Settings', 'comments-like-dislike') . '</a>',
             );
             return array_merge($links, $settings_link);
         }
@@ -139,14 +157,14 @@ if (!class_exists('CLD_Admin')) {
                 if (empty($like_count)) {
                     $like_count = 0;
                 }
-                echo $like_count;
+                echo (int) $this->parse_vote_count($like_count);
             }
             if ('cld_dislike_column' == $column) {
                 $dislike_count = get_comment_meta($comment_id, 'cld_dislike_count', true);
                 if (empty($dislike_count)) {
                     $dislike_count = 0;
                 }
-                echo $dislike_count;
+                echo (int) $this->parse_vote_count($dislike_count);
             }
         }
 
@@ -166,20 +184,29 @@ if (!class_exists('CLD_Admin')) {
             $nonce_action = 'cld_metabox_nonce';
 
             // Check if nonce is valid.
-            if (!wp_verify_nonce($nonce_name, $nonce_action)) {
+            if (!wp_verify_nonce($nonce_name, $nonce_action) || !current_user_can('edit_comment', $comment_id)) {
                 return;
             }
 
 
-            if (isset($_POST['cld_like_count'], $_POST['cld_dislike_count'])) {
+            if (isset($_POST['cld_like_count'], $_POST['cld_dislike_count']) && is_string($_POST['cld_like_count']) && is_string($_POST['cld_dislike_count'])) {
                 $cld_like_count = sanitize_text_field(wp_unslash($_POST['cld_like_count']));
                 $cld_dislike_count = sanitize_text_field(wp_unslash($_POST['cld_dislike_count']));
-                update_comment_meta($comment_id, 'cld_like_count', $cld_like_count);
-                update_comment_meta($comment_id, 'cld_dislike_count', $cld_dislike_count);
-                return $comment_id;
-            } else {
-                return $comment_id;
+                if ($this->parse_vote_count($cld_like_count) !== false && $this->parse_vote_count($cld_dislike_count) !== false) {
+                    $this->with_vote_lock($comment_id, function () use ($comment_id, $cld_like_count, $cld_dislike_count) {
+                        $counts = array('cld_like_count' => $cld_like_count, 'cld_dislike_count' => $cld_dislike_count);
+                        foreach ($counts as $key => $count) {
+                            if ($count === get_comment_meta($comment_id, $key, true)) {
+                                unset($counts[$key]);
+                            }
+                        }
+                        if ($counts) {
+                            $this->write_vote_metadata($comment_id, $counts);
+                        }
+                    });
+                }
             }
+            return $comment_id;
         }
     }
 

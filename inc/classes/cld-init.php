@@ -1,4 +1,5 @@
 <?php
+defined('ABSPATH') or exit;
 
 if(!class_exists('CLD_Init')){
 	class CLD_Init{
@@ -7,7 +8,6 @@ if(!class_exists('CLD_Init')){
 		}
 		
 		function cld_init(){
-			load_plugin_textdomain( 'comments-like-dislike', false, plugin_basename( dirname( __FILE__ ) ) . '/languages' ); 
 			/**
 			 * Fires when Init hook is fired through plugin
 			 * 

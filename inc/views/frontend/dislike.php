@@ -1,5 +1,15 @@
+<?php defined('ABSPATH') or exit; ?>
 <div class="cld-dislike-wrap  cld-common-wrap">
-    <a href="<?php echo esc_attr($href); ?>" class="cld-dislike-trigger cld-like-dislike-trigger <?php echo ($already_liked == 1) ? 'cld-prevent' : ''; ?> <?php echo ($already_liked_type == 'dislike') ? 'cld-undo-dislike-trigger cld-undo-trigger' : ''; ?>" title="<?php echo esc_attr($dislike_title); ?>" data-comment-id="<?php echo intval($comment_id); ?>" data-trigger-type="dislike" data-restriction="<?php echo esc_attr($cld_settings['basic_settings']['like_dislike_resistriction']); ?>" data-already-liked="<?php echo esc_attr($already_liked); ?>">
+    <a href="<?php echo esc_url($href); ?>"
+        aria-label="<?php echo $dislike_title !== '' ? esc_attr($dislike_title) : esc_attr__('Dislike', 'comments-like-dislike'); ?>"
+        <?php if ($href === '#') { ?>
+            role="button"
+            <?php if ($is_toggle) { ?>
+                aria-pressed="<?php echo $already_liked_type === 'dislike' ? 'true' : 'false'; ?>"
+                aria-disabled="<?php echo $already_liked && $already_liked_type !== 'dislike' ? 'true' : 'false'; ?>"
+            <?php } ?>
+        <?php } ?>
+        class="cld-dislike-trigger cld-like-dislike-trigger <?php echo ($already_liked == 1) ? 'cld-prevent' : ''; ?> <?php echo ($already_liked_type == 'dislike') ? 'cld-undo-dislike-trigger cld-undo-trigger' : ''; ?>" title="<?php echo esc_attr($dislike_title); ?>" data-comment-id="<?php echo intval($comment_id); ?>" data-trigger-type="dislike" data-restriction="<?php echo esc_attr($cld_settings['basic_settings']['like_dislike_resistriction']); ?>" data-already-liked="<?php echo esc_attr($already_liked); ?>">
         <?php
         $template = esc_attr($cld_settings['design_settings']['template']);
         switch ($template) {
@@ -41,5 +51,5 @@
         do_action('cld_dislike_template', $cld_settings);
         ?>
     </a>
-    <span class="cld-dislike-count-wrap cld-count-wrap"><?php echo $dislike_count; ?></span>
+    <span class="cld-dislike-count-wrap cld-count-wrap" aria-live="polite"><?php echo is_scalar($dislike_count) ? esc_html($dislike_count) : ''; ?></span>
 </div>

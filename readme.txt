@@ -3,10 +3,10 @@ Contributors: Happy Coders, regankhadgi
 Donate link: http://wphappycoders.com/
 Tags: comments, comment, rating, like, dislike
 Requires at least: 5.5
-Tested up to: 7.1
-Stable tag: 1.2.5
-License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Tested up to: 7.2
+Stable tag: 1.2.6
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Like Dislike for WordPress Comments
 
@@ -28,6 +28,7 @@ Like Dislike for WordPress Comments
 * Like Dislike Restriction
     - Cookie Restriction
     - IP Restriction
+    - Logged-in users only
     - No Restriction
 * Like Dislike Order
     - Like Dislike
@@ -46,6 +47,8 @@ Like Dislike for WordPress Comments
 = Comments Like Dislike Custom Function = 
 `<?php comments_like_dislike($comment_id);?>`
 $comment_id is the ID of the comment for which you want to display the like dislike button.
+
+The buttons load their styles and scripts even when your template has no comment form. Render the buttons before the theme calls wp_footer().
     
 
 == Installation ==
@@ -60,7 +63,13 @@ $comment_id is the ID of the comment for which you want to display the like disl
 This plugin provides the ability to add the like and dislike buttons for WordPress native comments.
 
 = I have enabled the plugin but like and dislike icons are not being displayed. What may be the reason ? =
-Our plugin uses comment_text filter to append like and dislike icons . So if your active theme's comments template doesn't use comment_text filter to display comments text then our plugin won't be able to display like and dislike icons.
+Automatic display uses the comment_text filter. In a custom comment loop that skips this filter, call `comments_like_dislike( get_comment_ID() );` once per comment before wp_footer(). A comment form is optional. Avoid calling the helper when automatic output is already visible.
+
+= What should I check after updating? =
+Clear page and asset caches. Keep admin-ajax.php available to guests and avoid sharing cached voter-specific markup across visitors. Restricted voting requires transactional comment metadata storage (InnoDB) and database support for named locks.
+
+= What voter information is stored? =
+Cookie and IP restrictions use a site-specific browser cookie and per-comment vote records. IP restriction also stores IP addresses. Account restriction stores user IDs. Records can remain in comment metadata after a cookie expires. Include the enabled modes in your site privacy policy.
 
 = Is there any hooks available to extend the plugin ? = 
 Our plugin does contains many actions and filters which are described inside the Help Section
@@ -69,7 +78,10 @@ Our plugin does contains many actions and filters which are described inside the
 Yes you can disable the fontawesome from loading as well enabling "Disable Font Awesome" option in the display settings. And also we have the option to upload the custom icons where you can upload and use your own icon
 
 = Can I undo like or dislike action =
-Yes you can undo like or dislike by simply clicking again the same icon. You can also choose a color for already liked or disliked icon
+When voting is restricted, you can undo a recorded vote by clicking the same icon again. Use the same browser for cookie or IP restriction, and the same account for logged-in user restriction. Older votes without a verifiable voter record remain in the totals. Unrestricted votes cannot be undone.
+
+= What happens to voting cookies from older versions? =
+Guest voting uses one browser cookie per site. On an uncached visit, older per-comment cookies are retired in small batches. The migrated records block repeat votes for up to one year from migration, and existing vote totals are preserved. Subdirectory multisite networks leave the older shared cookies to expire naturally.
 
 
 
@@ -83,7 +95,20 @@ Yes you can undo like or dislike by simply clicking again the same icon. You can
 6. Comments Like Dislike Basic Settings
 7. Comments Like Dislike Design Settings
 
+== Credits ==
+Font Awesome Free 5.2.0 by Fonticons, Inc. Icons are licensed under CC BY 4.0, fonts under SIL OFL 1.1 and code under MIT. See https://fontawesome.com/license/free.
+
 == Changelog ==
+= 1.2.6 =
+* Validate votes and undo requests and protect counts during simultaneous updates.
+* Load voting assets on closed discussions and custom templates without a comment form.
+* Allow retries after failed requests and limit guest voting cookie growth.
+* Preserve special characters and URL parameters when saving settings.
+* Replace the Facebook embed with a link and limit admin media loading to settings.
+* Improve voting control labels, count output and custom icon previews.
+* Escape translated settings output and guard plugin files against direct access.
+* Align the bundled license with GPLv2 or later.
+
 = 1.2.5 =
 * Fixed PHP warnings/notices when saved plugin settings are missing or incomplete.
 * Added safer fallback handling for frontend rendering, admin settings, asset enqueueing, and AJAX vote actions.
@@ -187,6 +212,9 @@ Yes you can undo like or dislike by simply clicking again the same icon. You can
 
 
 == Upgrade Notice ==
+= 1.2.6 =
+Clear page and asset caches after updating. Existing counts and settings are retained. Older guest votes without a verifiable receipt cannot be undone.
+
 = 1.0.0 = 
 
 
