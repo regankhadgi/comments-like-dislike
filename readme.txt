@@ -1,109 +1,95 @@
-=== Comments Like Dislike ===
+=== Comments Like Dislike – Comment Voting, Upvotes & Downvotes ===
 Contributors: Happy Coders, regankhadgi
 Donate link: http://wphappycoders.com/
-Tags: comments, comment, rating, like, dislike
+Tags: comment voting, comments, upvote, downvote, like dislike
 Requires at least: 5.5
 Tested up to: 7.2
 Stable tag: 1.2.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Like Dislike for WordPress Comments
+Add like and dislike buttons to WordPress comments. Let guests or members upvote and downvote comments and see vote counts without reloading the page.
 
 == Description ==
-<strong>Comments Like Dislike</strong> is the <strong>Free</strong> WordPress Plugin to enable Like and Dislike Icons for default WordPress Comments. Choose Thumbs Up or Thumbs Down, Smiley or Frown, Right or Wrong icons or your own custom like dislike icons, choice is yours.
 
-<strong>Comments Like Dislike</strong> increases the interaction with the WordPress native comments by enabling likes and dislikes buttons along with the count.
+**Comments Like Dislike** adds voting to the WordPress comment system you already use. Readers can like a helpful answer or downvote a comment. AJAX updates the vote count in place, so readers keep their spot in the discussion.
 
-= Comments Like Dislike features =
-* Status
-    - Enable or Disable Comments Like Dislike for comments
-* Like Dislike Position
-    - After Comment
-    - Before Comment
-* Like Dislike Display
-    - Display Both Like and Dislike
-    - Display Like Only
-    - Display Dislike Only
-* Like Dislike Restriction
-    - Cookie Restriction
-    - IP Restriction
-    - Logged-in users only
-    - No Restriction
-* Like Dislike Order
-    - Like Dislike
-    - Dislike Like 
-* 4 Pre Available Icon Templates
-    - Thumbs Up Thumbs Down
-    - Heart or Heart Beat
-    - Right or Wrong
-    - Smiley or Frown
-* Custom Like Dislike Icon Upload feature
-* Icon Color Configuration
-* Count Color Configuration
-* Custom function to display like dislike icons
-* Comment Like Dislike edit from comment edit section
+For a simple way to thank commenters, show just the like button. For a discussion where readers can vote both ways, show like and dislike buttons with separate counts.
 
-= Comments Like Dislike Custom Function = 
-`<?php comments_like_dislike($comment_id);?>`
-$comment_id is the ID of the comment for which you want to display the like dislike button.
+= Comment voting features =
 
-The buttons load their styles and scripts even when your template has no comment form. Render the buttons before the theme calls wp_footer().
-    
+* **Button placement** – Show buttons before or after each comment. Display likes only, dislikes only, or both in either order.
+* **Guest voting** – Allow visitors to vote without signing in. Choose cookie or IP restrictions to limit repeat votes.
+* **Member voting** – Require readers to sign in for one vote per account on each comment.
+* **Vote counts** – View likes and dislikes in the Comments screen and edit totals in the comment editor.
+* **Custom icons** – Choose thumbs, hearts, check marks and crosses, or smiley and frowning faces. You can also upload your own icons.
+* **Colors and styles** – Set icon and count colors separately. Turn off the voting stylesheet or Font Awesome if your theme supplies its own styles or icons.
+* **Theme integration** – Use automatic placement or add the buttons to a custom comment template with a PHP function.
+
+= Choosing a voting restriction =
+
+Cookie restriction limits repeat votes from the same browser. IP restriction can also affect readers who share a network. Both modes require cookies and cannot reliably identify individual people.
+
+Choose logged-in users only for one vote per account. Choose no restriction if you want to allow repeated votes. Unrestricted votes cannot be undone.
 
 == Installation ==
 
-1. Upload the plugin files to the `/wp-content/plugins/comments-like-dislike` directory, or install the plugin through the WordPress plugins screen directly.
-1. Activate the plugin through the 'Plugins' screen in WordPress
-1. Use the Comments Like Dislike settings page inside the Comments Menu to configure the plugin
-
+1. In WordPress, go to Plugins > Add New Plugin and search for "Comments Like Dislike".
+2. Install and activate the plugin.
+3. Go to Comments > Comments Like Dislike, enable voting, choose your display and restriction settings, and save.
+4. Open a post with an approved comment to check the buttons. To test guest voting, use a signed-out browser window.
 
 == Frequently Asked Questions ==
-= What does this plugin do ? = 
-This plugin provides the ability to add the like and dislike buttons for WordPress native comments.
 
-= I have enabled the plugin but like and dislike icons are not being displayed. What may be the reason ? =
-Automatic display uses the comment_text filter. In a custom comment loop that skips this filter, call `comments_like_dislike( get_comment_ID() );` once per comment before wp_footer(). A comment form is optional. Avoid calling the helper when automatic output is already visible.
+= Can I show only a like button on each comment? =
 
-= What should I check after updating? =
-Clear page and asset caches. Keep admin-ajax.php available to guests and avoid sharing cached voter-specific markup across visitors. Restricted voting requires transactional comment metadata storage (InnoDB) and database support for named locks.
+Yes. Choose Like Only in the display options. You can also show only dislikes or display both buttons in your preferred order.
 
-= What voter information is stored? =
-Cookie and IP restrictions use a site-specific browser cookie and per-comment vote records. IP restriction also stores IP addresses. Account restriction stores user IDs. Records can remain in comment metadata after a cookie expires. Include the enabled modes in your site privacy policy.
+= Can readers undo a like or dislike? =
 
-= Is there any hooks available to extend the plugin ? = 
-Our plugin does contains many actions and filters which are described inside the Help Section
-
-= Is there a way to disable fontawesome and use my own icon? = 
-Yes you can disable the fontawesome from loading as well enabling "Disable Font Awesome" option in the display settings. And also we have the option to upload the custom icons where you can upload and use your own icon
-
-= Can I undo like or dislike action =
-When voting is restricted, you can undo a recorded vote by clicking the same icon again. Use the same browser for cookie or IP restriction, and the same account for logged-in user restriction. Older votes without a verifiable voter record remain in the totals. Unrestricted votes cannot be undone.
+With voting restrictions enabled, click the same icon again to undo a recorded vote. Use the original browser for cookie or IP restriction and the same account for member voting. Older votes without a verifiable voter record stay in the totals.
 
 = Why does guest voting require cookies? =
 
-Cookie and IP restrictions confirm a signed browser cookie before counting a new vote. Allow cookies and try again if prompted. In cookie mode, a different browser sharing the same IP address may have to wait one minute to vote on the same comment. This includes visitors behind a shared proxy. The cooldown uses temporary keyed hashes of the address and voter ID. You can still undo your own vote immediately.
+Cookie and IP restrictions confirm a signed browser cookie before counting a new vote. Allow cookies and try again if prompted. In cookie mode, another browser sharing the same IP address may have to wait one minute to vote on the same comment. This includes visitors behind a shared proxy. The cooldown uses temporary keyed hashes of the address and voter ID. You can undo your own vote immediately.
 
-Guest restrictions reduce repeat voting but cannot identify unique people. Use account restriction for one vote per account. No restriction intentionally permits repeated votes.
+= What voter information is stored? =
 
-= Can I use my own voting styles? =
+Cookie and IP restrictions use a site-specific browser cookie and per-comment vote records. IP restriction also stores IP addresses. Account restriction stores user IDs. Records can remain in comment metadata after a cookie expires. Describe the modes you use in your site's privacy policy.
 
-In Design Settings, select Disable voting stylesheet to skip the built-in voting CSS and custom color rules. Provide your own layout, focus and selected states. Disable Fontawesome separately if your theme already provides the icons. Voting JavaScript stays enabled.
+= Why are the voting buttons missing from my theme? =
+
+Check that voting is enabled. Automatic placement uses the WordPress `comment_text` filter. If your theme skips that filter, add this line inside your comment loop, once per comment, before `wp_footer()`.
+
+`<?php if ( function_exists( 'comments_like_dislike' ) ) { comments_like_dislike( get_comment_ID() ); } ?>`
+
+The buttons load their styles and scripts even without a comment form. Skip the PHP call if buttons already appear automatically.
+
+= Can I use custom icons and my own CSS? =
+
+Yes. Upload your icons in Design Settings. Select Disable voting stylesheet to skip the built-in voting CSS and custom color rules. Provide your own layout, keyboard focus and selected states. You can disable Font Awesome separately. Voting JavaScript stays enabled.
+
+= Where can developers find actions and filters? =
+
+The Help section in the plugin settings lists the available hooks.
+
+= What should I check after updating? =
+
+Clear page and asset caches. Keep `admin-ajax.php` available to guests and avoid sharing cached voter-specific markup across visitors. Restricted voting requires transactional comment metadata storage (InnoDB) and database support for named locks.
 
 = What happens to voting cookies from older versions? =
+
 Guest voting uses one browser cookie per site. On an uncached visit, older per-comment cookies are retired in small batches. The migrated records block repeat votes for up to one year from migration, and existing vote totals are preserved. Subdirectory multisite networks leave the older shared cookies to expire naturally.
-
-
 
 == Screenshots ==
 
-1. Comments Like Dislike Icon Template 1
-2. Comments Like Dislike Icon Template 2
-3. Comments Like Dislike Icon Template 3
-4. Comments Like Dislike Icon Template 4
-5. Comments Like Dislike Icon Custom Template
-6. Comments Like Dislike Basic Settings
-7. Comments Like Dislike Design Settings
+1. Comment voting buttons with the first built-in icon set.
+2. Like and dislike counts with the second icon set.
+3. Comment voting with the third icon set.
+4. Like and dislike buttons with the fourth icon set.
+5. Voting buttons with custom icons.
+6. Basic settings for button placement, display and voting restrictions.
+7. Design settings for icon templates and colors.
 
 == Credits ==
 Font Awesome Free 5.2.0 by Fonticons, Inc. Icons are licensed under CC BY 4.0, fonts under SIL OFL 1.1 and code under MIT. See https://fontawesome.com/license/free.
