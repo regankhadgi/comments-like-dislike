@@ -85,6 +85,13 @@
 		</div>
 	</div>
 	<div class="cld-field-wrap">
+		<label for="cld-disable-frontend-css"><?php esc_html_e('Disable voting stylesheet', 'comments-like-dislike'); ?></label>
+		<div class="cld-field">
+			<input type="checkbox" id="cld-disable-frontend-css" name="cld_settings[design_settings][disable_frontend_css]" class="cld-form-field" value="1" <?php checked(!empty($cld_settings['design_settings']['disable_frontend_css'])); ?> />
+			<p class="description"><?php esc_html_e('Use your theme for button layout and colors. Voting scripts and Font Awesome are controlled separately.', 'comments-like-dislike'); ?></p>
+		</div>
+	</div>
+	<div class="cld-field-wrap">
 		<label><?php esc_html_e('Disable Fontawesome', 'comments-like-dislike'); ?></label>
 		<div class="cld-field">
 			<input type="checkbox" name="cld_settings[design_settings][disable_fontawesome]" class="cld-form-field" value="1" <?php echo (!empty($cld_settings['design_settings']['disable_fontawesome'])) ? 'checked="checked"' : ''; ?> />

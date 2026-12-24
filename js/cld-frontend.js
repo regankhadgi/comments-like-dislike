@@ -55,23 +55,39 @@ jQuery(document).ready(function ($) {
         controls.attr('aria-busy', 'true');
         status.empty();
 
-        $.ajax({
-            type: 'POST',
-            url: cld_js_object.admin_ajax_url,
-            dataType: 'json',
-            timeout: 15000,
-            data: {
-                comment_id: trigger.data('comment-id'),
-                action: undo ? 'cld_comment_undo_ajax_action' : 'cld_comment_ajax_action',
-                type: trigger.data('trigger-type'),
-                _wpnonce: cld_js_object.admin_ajax_nonce
+        function submitVote() {
+            return $.ajax({
+                type: 'POST',
+                url: cld_js_object.admin_ajax_url,
+                dataType: 'json',
+                timeout: 15000,
+                data: {
+                    comment_id: trigger.data('comment-id'),
+                    action: undo ? 'cld_comment_undo_ajax_action' : 'cld_comment_ajax_action',
+                    type: trigger.data('trigger-type'),
+                    _wpnonce: cld_js_object.admin_ajax_nonce
+                }
+            });
+        }
+
+        // Retry only the server's explicit no-write cookie challenge, once.
+        submitVote().then(function (response) {
+            if (!undo && response && response.code === 'confirm_cookie') {
+                return submitVote();
             }
+            return response;
         }).always(function () {
             requestPending = false;
             controls.removeAttr('aria-busy');
         }).done(function (response) {
             if (!response || response.success !== true || typeof response.latest_count !== 'number') {
-                status.text(errorMessage);
+                var message = errorMessage;
+                if (response && response.code === 'confirm_cookie') {
+                    message = cld_js_object.cookie_error;
+                } else if (response && response.code === 'vote_cooldown') {
+                    message = cld_js_object.cooldown_error;
+                }
+                status.text(message || errorMessage);
                 return;
             }
 

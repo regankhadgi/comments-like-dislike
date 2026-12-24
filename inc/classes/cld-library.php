@@ -180,7 +180,23 @@ if (!class_exists('CLD_Library')) {
         function get_guest_voter_token() {
             $name = $this->guest_voter_cookie_name();
             $token = isset($_COOKIE[$name]) && is_string($_COOKIE[$name]) ? wp_unslash($_COOKIE[$name]) : '';
-            return $this->is_guest_voter_token($token) ? $token : '';
+            // Keep 1.2.6 receipt IDs usable for existing votes and undo.
+            if ($this->is_guest_voter_token($token)) {
+                return $token;
+            }
+
+            $id = substr($token, 0, 32);
+            return $this->is_guest_voter_token($id) && hash_equals($this->signed_voter_cookie($id), $token) ? $id : '';
+        }
+
+        protected function signed_voter_cookie($id) {
+            return $id . '.' . wp_hash($this->guest_voter_cookie_name() . ':' . $id, 'auth');
+        }
+
+        protected function has_signed_voter_cookie() {
+            $name = $this->guest_voter_cookie_name();
+            $id = $this->get_guest_voter_token();
+            return $id !== '' && hash_equals($this->signed_voter_cookie($id), wp_unslash($_COOKIE[$name]));
         }
 
         protected function guest_vote_meta_key($comment_id, $token, $ip) {

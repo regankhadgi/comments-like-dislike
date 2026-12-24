@@ -55,14 +55,18 @@ if (!class_exists('CLD_Enqueue')) {
                  */
                 wp_enqueue_style('cld-font-awesome', $fontawesome_url, array(), CLD_VERSION);
             }
-            wp_enqueue_style('cld-frontend', CLD_CSS_DIR . '/cld-frontend.css', array(), CLD_VERSION);
+            if (empty($cld_settings['design_settings']['disable_frontend_css'])) {
+                wp_enqueue_style('cld-frontend', CLD_CSS_DIR . '/cld-frontend.css', array(), CLD_VERSION);
+                $this->add_custom_styles($cld_settings['design_settings']);
+            }
             wp_enqueue_script('cld-frontend', CLD_JS_DIR . '/cld-frontend.js', array('jquery'), CLD_VERSION, true);
-            $this->add_custom_styles($cld_settings['design_settings']);
             $ajax_nonce = wp_create_nonce('cld-ajax-nonce');
 
             $js_object = array(
                 'admin_ajax_url' => admin_url('admin-ajax.php'),
                 'admin_ajax_nonce' => $ajax_nonce,
+                'cookie_error' => __('Please allow cookies for this site and try again.', 'comments-like-dislike'),
+                'cooldown_error' => __('Another browser on this network recently voted on this comment. Please try again in a minute.', 'comments-like-dislike'),
                 'vote_error' => __('Could not update your vote. Please try again.', 'comments-like-dislike'),
             );
             wp_localize_script('cld-frontend', 'cld_js_object', $js_object);
