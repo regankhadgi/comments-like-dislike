@@ -1,6 +1,7 @@
 name: Deploy to WordPress.org
 
 on:
+  workflow_dispatch:
   release:
     types: [published]
 
@@ -13,7 +14,10 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.repository == 'regankhadgi/comments-like-dislike' && !github.event.release.prerelease
+    if: >-
+      github.repository == 'regankhadgi/comments-like-dislike' &&
+      ((github.event_name == 'release' && !github.event.release.prerelease) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     steps:
       - name: Check out the release tag and main
@@ -22,8 +26,28 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Select the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            version=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+            [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || exit 1
+            git merge-base --is-ancestor "refs/tags/$version" refs/remotes/origin/main
+            git checkout --detach "refs/tags/$version"
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Install Subversion for the WordPress.org checks
+        run: |
+          if ! command -v svn >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y subversion
+          fi
+
       - name: Verify release version and SVN state
-        run: bash .github/scripts/check-wordpress-release.sh deploy "$GITHUB_REF_NAME"
+        run: bash .github/scripts/check-wordpress-release.sh deploy "$VERSION"
 
       - name: Deploy to WordPress.org
         uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
